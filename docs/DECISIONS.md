@@ -2999,3 +2999,11 @@ Consejo `consejo/2026-11-23-donde-estoy.md`; el usuario eligió: por tandas (pri
 - **Seguridad (`/revisa-seguridad`):** sin `fetch` ni dominios nuevos; lo leído de `localStorage` se valida (id, números, 12 como mucho) y se pinta con `esc()`; el service worker solo acepta 12 avisos de 290 s como mucho y recorta los textos; nada personal nuevo sale del móvil.
 - **Supuestos:** dos textos nuevos (el aviso de la subida y la pregunta de la copia) decididos sin preguntar, dentro del «hazlo tú»; un temporizador de más de 5 min sigue sin avisar con el móvil bloqueado hasta que vuelvas a la app; el aviso del service worker no se ha podido probar en un móvil real.
 - **Pruebas:** 716-719. **Cae con X revertido:** con el `app.js` anterior caen las cuatro (comprobado).
+
+## La carretera de «Ahora»: etiquetas que no se pisan ni se cortan (01/12/2026)
+*Lo vio la revisión de salud del parte («Cerr19:18», «Cama 22:4…»); el usuario: «Me parece perfecto» a arreglarlo.*
+- **Elegido:** en `hoyViaHTML`, a cada etiqueta se le calcula el ancho y se mete dentro de los bordes de la franja (se desplaza respecto a su poste lo justo, con `cqw`); si aun así pisa a la anterior, se queda una (la cama manda, como ya pasaba con las paradas a menos de un 22 %). Cuando una etiqueta cae debajo del autobús, la hora de debajo del autobús no se pinta: ya está arriba, en «Ahora · HH:MM».
+- **Descartado:** subir la hora del autobús encima (la cruzan los postes de las paradas cercanas); alejar la etiqueta de su poste para esquivar al autobús (ya no se sabe de qué poste es); medir en el navegador después de pintar (otro repintado).
+- **No se toca:** qué paradas entran en la franja, el dibujo del conductor, la frase de «Ahora», el texto que lee el lector de pantalla.
+- **Supuestos:** el ancho se estima por número de letras (2 % de la franja por letra, calculado para 412 px; la prueba mide el resultado real); un nombre muy largo se corta con «…» al 46 % de la franja.
+- **Pruebas:** 720 (ocho horas del día, midiendo las etiquetas). **Cae con X revertido:** con `app.js` y `styles.css` anteriores cae solo la 720 («Cena 19:15 / 19:18» pisadas, «Cama 22:40» cortada); 704 y 705 siguen en verde.

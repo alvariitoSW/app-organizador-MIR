@@ -4662,6 +4662,8 @@ html:not(.dark) .coach .coacht .mini{color:color-mix(in srgb,var(--ink2) 80%,var
 .hoynoche .hoypleg{margin:8px 0 0;background:var(--bg2)}
 .hoycab .hoyest{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hoyvia .hv-ahora em{white-space:nowrap}
+.hoyvia{container-type:inline-size}
+.hoyvia .hv-p em{max-width:46cqw;overflow:hidden;text-overflow:ellipsis}
 .hoyahora .hoyfrase{margin:0}
 .hoyplant{margin:0 0 8px}
 .hoynoche{padding-top:10px;padding-bottom:12px}

@@ -6455,10 +6455,17 @@ function hoyViaHTML(key,inf){
   P.sort(function(p,q){return p.h-q.h;});
   const S=[];P.forEach(function(x){const u=S[S.length-1];if(u&&pos(x.h)-pos(u.h)<22){if(x.k==='cama')S[S.length-1]=x;return;}S.push(x);});
   const hh=function(h){return hm(Math.round(h*60)%1440);};
+  /* las etiquetas no se pisan ni se cortan: a cada una se le calcula el ancho (en % de la franja), se mete dentro de los bordes y,
+     si aun así pisa a la anterior, se queda una (la cama manda). Si alguna cae debajo del autobús, la hora del autobús no se pinta:
+     ya está arriba, en «Ahora · HH:MM» */
+  const T=[];S.forEach(function(x){x.w=Math.min(46,(x.t.length+6)*2+2);x.c=Math.max(x.w/2+1,Math.min(99-x.w/2,pos(x.h)));
+    const u=T[T.length-1];if(u&&x.c-x.w/2<u.c+u.w/2+1){if(x.k==='cama')T[T.length-1]=x;return;}T.push(x);});
+  S.length=0;T.slice(0,4).forEach(function(x){S.push(x);});
+  const tapa=S.some(function(x){return x.c-x.w/2<57&&x.c+x.w/2>43;});
   return '<div class="hoyvia" role="img" aria-label="Carretera de hoy: '+esc(S.map(function(x){return x.t+' '+hh(x.h);}).join(', ')+(S.length?', ':'')+'ahora '+hh(a))+'">'+
     '<i class="hv-via"></i><i class="hv-linea"></i><i class="hv-pasado" style="width:50%"></i>'+
-    S.slice(0,4).map(function(x,i){return '<span class="hv-p k-'+esc(x.k)+(i%2?' ar':'')+'" style="left:'+pos(x.h)+'%"><i></i><em>'+esc(x.t)+' '+hh(x.h)+'</em></span>';}).join('')+
-    '<span class="hv-ahora"><svg viewBox="0 0 44 26" width="44" height="26" aria-hidden="true"><rect x="1" y="2" width="42" height="18" rx="5" fill="currentColor"/><rect x="6" y="6" width="8" height="7" rx="1.5" fill="var(--card)"/><rect x="17" y="6" width="8" height="7" rx="1.5" fill="var(--card)"/><rect x="28" y="6" width="9" height="7" rx="1.5" fill="var(--card)"/><circle cx="12" cy="21" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><circle cx="33" cy="21" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/></svg><em>'+hh(a)+'</em></span></div>';}
+    S.slice(0,4).map(function(x,i){return '<span class="hv-p k-'+esc(x.k)+(i%2?' ar':'')+'" style="left:'+pos(x.h)+'%"><i></i><em'+(x.c!==pos(x.h)?' style="margin-left:'+(Math.round(10*(x.c-pos(x.h)))/10)+'cqw"':'')+'>'+esc(x.t)+' '+hh(x.h)+'</em></span>';}).join('')+
+    '<span class="hv-ahora"><svg viewBox="0 0 44 26" width="44" height="26" aria-hidden="true"><rect x="1" y="2" width="42" height="18" rx="5" fill="currentColor"/><rect x="6" y="6" width="8" height="7" rx="1.5" fill="var(--card)"/><rect x="17" y="6" width="8" height="7" rx="1.5" fill="var(--card)"/><rect x="28" y="6" width="9" height="7" rx="1.5" fill="var(--card)"/><circle cx="12" cy="21" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/><circle cx="33" cy="21" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/></svg>'+(tapa?'':'<em>'+hh(a)+'</em>')+'</span></div>';}
 /* una fila plegada de una línea (<details>): su estado se recuerda en ui.hoyPleg (ver el listener de «toggle») y no se pierde al repintar */
 function hoyPlegIni(v,ico,tit,res){return '<details class="hoypleg" data-v="'+v+'"'+((ui.hoyPlegK===fechaHoy()&&(ui.hoyPleg||{})[v])?' open':'')+'><summary><span class="hp-i" aria-hidden="true">'+ico+'</span><b>'+tit+'</b><span class="hp-r">'+(res||'')+'</span></summary><div class="hp-b">';}
 function hoyPlegFin(){return '</div></details>';}

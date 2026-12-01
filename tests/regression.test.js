@@ -19520,6 +19520,25 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
       a.ventana && /No he podido guardar la copia/.test(a.txt) && a.sigue && !b.ventana && b.sigue, JSON.stringify({ a, b }));
   }
 
+  // 720) LA CARRETERA DE «AHORA»: a ninguna hora del día se pisan dos etiquetas (ni una parada con la hora del autobús) ni se corta ninguna en el borde
+  {
+    await page.setViewportSize({ width: 412, height: 915 });
+    const mal = [], vistas = [];
+    for (const [h, mi] of [[7, 0], [12, 40], [14, 30], [17, 50], [19, 18], [20, 30], [21, 0], [22, 10]]) {
+      await fijaHoy(h, mi); await prep70({ real: true }); await vuelve70();
+      const r = await page.evaluate(() => { const v = document.querySelector('#main .hoyahora .hoyvia'); if (!v) return null;
+        const V = v.getBoundingClientRect(), E = [...v.querySelectorAll('em')].map((e) => { const b = e.getBoundingClientRect(); return { t: e.textContent.trim(), l: b.left, r: b.right, corta: e.scrollWidth > e.clientWidth + 1 }; });
+        const pisa = [], fuera = E.filter((e) => e.l < V.left - 0.5 || e.r > V.right + 0.5 || e.corta).map((e) => e.t);
+        for (let i = 0; i < E.length; i++) for (let j = i + 1; j < E.length; j++) if (E[i].l < E[j].r - 0.5 && E[j].l < E[i].r - 0.5) pisa.push(E[i].t + ' / ' + E[j].t);
+        return { n: E.length, pisa, fuera, cab: /Ahora · \d\d:\d\d/.test((document.querySelector('#main .hoyahora .hoycap') || {}).textContent || '') }; });
+      vistas.push(r ? r.n : -1);
+      if (!r || !r.cab || r.pisa.length || r.fuera.length) mal.push({ h: h + ':' + mi, r });
+    }
+    await suelta70();
+    check('720) en la carretera de «Ahora», a ninguna hora se pisan dos etiquetas ni se corta ninguna en el borde, y la hora sigue arriba en «Ahora · HH:MM»',
+      !mal.length && vistas.some((n) => n >= 2), JSON.stringify({ mal, vistas }));
+  }
+
   check('sin errores de JavaScript no capturados durante la sesión', pageErrors.length === 0, JSON.stringify(pageErrors));
 
   await browser.close();
