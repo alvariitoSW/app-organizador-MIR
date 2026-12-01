@@ -12079,6 +12079,7 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
   {
     await fijaHoy(); // sin depender del día real (día 1 / fin de mes)
     const ini = await page.evaluate(() => { const P = window.PG, d = new Date(), m = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12);
+      if (m.getMonth() === 0) m.setMonth(1);   // en diciembre, febrero: la primera semana de enero trae Año Nuevo y Reyes y las cuentas de horas no salen
       const lun = new Date(m.getTime()); while (lun.getDay() !== 1) lun.setDate(lun.getDate() + 1);
       // los festivos no cuentan como día gastado (8/12 cae en martes en 2026): se miran los de esa semana para esperar 5 menos ellos
       const fest = ((P.store.ahorro || {}).festivos) || [], esF = (n) => (fest.indexOf(P.iso(P.addDays(lun, n))) >= 0 ? 1 : 0);
@@ -12097,8 +12098,11 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
     await page.waitForTimeout(150);
     const toca = async (k) => { const e = await page.$('#main .dbox[data-key="' + k + '"]'); if (e) { await e.click().catch(() => {}); } else { await page.evaluate((k) => { window.PG.act && 0; }, k); } await page.waitForTimeout(150); return !!e; };
     let vistos = 0;
-    if (!(await page.$('#main .dbox[data-key="' + ini.lun + '"]'))) { await page.click('[data-a="wk-next"]').catch(() => {}); await page.waitForTimeout(200); }
+    for (let i = 0; i < 3 && !(await page.$('#main .dbox[data-key="' + ini.lun + '"]')); i++) { await page.click('[data-a="wk-next"]').catch(() => {}); await page.waitForTimeout(200); }
     if (await toca(ini.lun)) vistos++; if (await toca(ini.vie)) vistos++;
+    // los festivos de esa semana se cuentan AHORA: al pasar a enero la app carga los del año nuevo (el 6/1 caía dentro desde el 01/12)
+    Object.assign(ini, await page.evaluate((x) => { const P = window.PG, fest = ((P.store.ahorro || {}).festivos) || [], lun = P.parseDate(x.lun), esF = (n) => (fest.indexOf(P.iso(P.addDays(lun, n))) >= 0 ? 1 : 0);
+      return { nf: [0, 1, 2, 3, 4].reduce((t, n) => t + esF(n), 0), nm: esF(9) }; }, ini));
     const r = { vistos, a: await page.evaluate(() => ({ n: window.PG.vacGastados().n, txt: (document.querySelector('#main .r1v') || {}).textContent || '' })), antes };
     // pintado a mano: cuenta; del ciclo: no
     r.b = await page.evaluate((x) => { const P = window.PG, V = P.store.shifts.filter((s) => P.esVacacionSh(s))[0]; P.setDayOverride(x.mie, V.id, ''); P.save(); P.render();
@@ -12168,6 +12172,7 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
   // apuntar la hora real (07:41); un taxi de 14 € cuenta 14 € en el mes en vez del precio de siempre. Fija: los
   // tiempos estaban fijos, «fui en bus» no guardaba la hora real y el taxi siempre costaba lo mismo.
   {
+    await fijaHoy(12, 0, true); // miércoles fijo: el día 1 de mes «ayer» caía en el mes anterior y el taxi no contaba
     const r = await page.evaluate(() => { const P = window.PG, hoy = new Date();
       const k = (() => { for (let i = 1; i < 10; i++) { const d = P.addDays(hoy, -i), w = d.getDay(); if (w >= 1 && w <= 5) return P.iso(d); } return P.iso(P.addDays(hoy, -1)); })();
       P.__t302 = { viaje: JSON.stringify(P.store.rotation.viaje || null), man: JSON.stringify(P.store.manana || {}), ov: P.dayOverride(k), mode: P.store.rotation.mode };
@@ -12196,6 +12201,7 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
       P.store.rotation.mode = t.mode; P.ui.diaHoy = ''; P.ui.tab = 'hoy'; delete P.__t302; const b = document.getElementById('t302'); if (b) b.remove(); P.save(); P.render(); }, r.k);
     check('en Ajustes la ducha pasa a 30 min (y la de un día libre dura 30); «fui en bus» guarda la hora del plan y la real (07:41); un taxi de 14 € cuenta 14 € en el mes',
       r.ducha === 30 && !!r.bus.m && r.bus.m.bus === 1 && r.bus.m.real === '07:41' && /^\d{2}:\d{2}$/.test(r.bus.m.salio || '') && r.taxi.eur0.n === r.taxi.base.n && Math.abs(r.taxi.eur0.eur - r.taxi.base.eur - 4) < 0.01, JSON.stringify(r));
+    await sueltaHoy();
   }
   // 303) CAFÉS, SIESTA A MANO Y PLATOS SIN PASOS INVENTADOS, EN CADENA: en la radio del conductor salen 2 cafés de serie,
   // «+» suma uno y «−» lo quita; el saliente sin siesta apuntada tiene «Siesta · apúntala» sin hora de fin y, al

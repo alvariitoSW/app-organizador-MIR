@@ -2986,4 +2986,4 @@ Consejo `consejo/2026-11-23-donde-estoy.md`; el usuario eligió: por tandas (pri
 - **No se toca:** `sw.js`, los datos guardados, la sincronización con Google, textos y diseño.
 - **Supuestos:** las frecuencias son estimadas (no hay medidas de uso); el centinela puesto al arrancar sin haber tocado la pantalla puede saltárselo Chrome (regla suya contra entradas sin gesto): tras el primer toque ya vale; `cnGanas` (la cuenta de 15 min) se deja viva al salir a propósito.
 - **Pruebas:** 707-715. **Cae con X revertido:** con el `app.js` anterior caen las nueve (comprobado, y ninguna otra de las que pasaban).
-- **Ajeno:** la 299 (vacaciones L→V, dentro de la cadena) y la 302 («fui en bus… taxi») caen también con el código anterior desde el 01/12 (dependen del mes real: diciembre → enero); quedan apuntadas en el traspaso.
+- **Pruebas que caían por la fecha (01/12), arregladas en la prueba, no en la app:** la 299 (vacaciones L→V) elegía la primera semana de enero, con Reyes dentro: en diciembre usa febrero y cuenta los festivos después de pasar de mes; la 302 (bus/taxi) miraba «ayer», que el día 1 cae en el mes anterior: ahora con `fijaHoy(12,0,true)`.
