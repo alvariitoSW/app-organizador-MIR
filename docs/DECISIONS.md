@@ -2967,3 +2967,23 @@ Consejo `consejo/2026-11-23-donde-estoy.md`; el usuario eligió: por tandas (pri
 - **Descartado:** `addProximityAlert` (obsoleto, se pierde al reiniciar, opaco en Xiaomi); GPS continuo (batería); enlace `intent://` desde la web (abriría otra puerta a cualquier página); Play Services y AndroidX.
 - **Pruebas:** `GeovallaTest` (10) en `gradle test`; las de la web, en T2 (esta tanda no toca la web).
 - **Supuestos:** ubicación por red disponible en su Xiaomi global; batería 1-3 %/día sin medir; quieto en «reposo profundo» puede no haber lecturas (no importa: no se mueve); «Permitir todo el tiempo» en HyperOS sin comprobar: lo comprueba él antes de T2.
+
+## Máquinas de estado: todo lo que se abre se apaga por cualquier salida (01/12/2026)
+*Pedido por el usuario: «encuentra todas las máquinas de estado implícitas… la mejor decisión para UX, DX y AX, sin romper nada»; los fallos, puntuados frecuencia × gravedad (1-10 cada una) y por debajo de 5 solo issue.*
+- **Elegido:** el mapa en `docs/MAQUINAS.md` (≈35 máquinas, qué estados tienen y quién las apaga) y una regla única: un modo que solo vale en su pantalla se apaga en la tabla **`AL_SALIR`** (junto a `renderNow`), que mira dónde estás antes de cada pintado, no por dónde saliste. La tabla recoge lo que ya había suelto (aviso del Mes, escáner, cortina) y lo nuevo (modo del Mes, modo noche, la comida que pone la hoja, la hoja «¿cuándo?»). Sin cambio de diseño ni textos nuevos.
+- **Arreglos (puntuación):**
+  - Atrás del móvil con el cajón o una ventana abierta: los cierra (antes cambiaba la pantalla de detrás) — 5×5.
+  - Atrás del móvil sin pulsaciones muertas y sin salirse con una hoja abierta en el Mes: **una sola entrada «centinela»** en el historial (`navCentinela`) en vez de una por pantalla — 6×3 y 5×4.
+  - Modo noche: una sola salida (`nocheFuera`); el atrás vuelve a Sueño; «Vuelvo a la cama» conserva la luz de pantalla; se vuelve a pedir al regresar a la app; no se reabre solo al reabrir la app — 3×5.
+  - Escáner: la cámara se re‑enchufa tras un repintado en Comida (`scanEngancha`), dos toques o «parar» con el permiso pendiente no dejan una cámara encendida (`_scanGen`), y un código que no existe no deja «buscando…» fijo — 3×4, 2×4, 4×2.
+  - Modo del Mes (pincel, vacaciones, mover) no sigue vivo fuera del Mes: «Deshacer» ya no puede llevarse lo cambiado después en Ajustes — 2×6.
+  - Sesión de entreno olvidada: se cierra sola antes de pintar cualquier pantalla, no solo Entreno — 3×3.
+  - «Añadir al plato» con el plato elegido ya borrado: propone uno que existe — 2×4.
+  - La comida de la hoja de «Cena» no se queda como destino de la siguiente frase — 2×3.
+  - La hoja «¿cuándo?» del apartado privado se cierra al salir — 2×3.
+- **Solo issue (por debajo de 5, o decisión del usuario):** #1-#12 de GitHub. Los #9 (temporizadores de cocina), #10 (subida del calendario) y #11 (copia «por si acaso») pasan el corte pero tocan el service worker, la red o los datos guardados: van al usuario.
+- **Descartado:** XState (statecharts completos, ~13 kB y pide módulos o empaquetado), robot3 (~1 kB, pero se importa como módulo) y @xstate/fsm (tabla plana de ~1 kB, retirada en XState 5): una dependencia nueva es decisión del usuario y la app no tiene build; de las tres se toma la idea —acciones de salida declaradas como datos— y nada de código. Reescribir `ui` en máquinas explícitas (30.000 líneas, 1.100 pruebas: mucho riesgo para lo mismo). Validar la vista restaurada con lista cerrada (issue #3).
+- **No se toca:** `sw.js`, los datos guardados, la sincronización con Google, textos y diseño.
+- **Supuestos:** las frecuencias son estimadas (no hay medidas de uso); el centinela puesto al arrancar sin haber tocado la pantalla puede saltárselo Chrome (regla suya contra entradas sin gesto): tras el primer toque ya vale; `cnGanas` (la cuenta de 15 min) se deja viva al salir a propósito.
+- **Pruebas:** 707-715. **Cae con X revertido:** con el `app.js` anterior caen las nueve (comprobado, y ninguna otra de las que pasaban).
+- **Ajeno:** la 299 (vacaciones L→V, dentro de la cadena) y la 302 («fui en bus… taxi») caen también con el código anterior desde el 01/12 (dependen del mes real: diciembre → enero); quedan apuntadas en el traspaso.

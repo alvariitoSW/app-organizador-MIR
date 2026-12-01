@@ -19280,6 +19280,178 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
       !A.chips && !A.casa && A.sale && !A.guard && A.cena.some((c) => /^Cena \d\d:\d\d$/.test(c)) && !A.cena.some((c) => /\d-\d/.test(c)) && A.fila && A.cierra && B.abierta && B.txt && BT.alarmas && BT.semana && BT.cadena && BT.mismaLinea && BT.titulo && BT.titulo.alto <= 26 && !BT.titulo.cortado && SE === 'semana' && C === 0, JSON.stringify({ A, B, BT, SE, C }));
   }
 
+  // ===== MÁQUINAS DE ESTADO (707-715): lo que se abre se cierra por cualquier salida (docs/MAQUINAS.md) =====
+  // 707) el atrás del móvil con el cajón «Más» o una ventana abierta cierra eso y deja quieta la pantalla de detrás
+  // (antes saltaba a la sección anterior con el cajón o la ventana todavía encima)
+  {
+    await gotoTypes('dishes'); await page.waitForTimeout(150);
+    await page.evaluate(() => { const P = window.PG; P.ui.navHist = []; P.ui.tab = 'gym'; P.ui.gymPanel = ''; P.render(); P.ui.tab = 'dinero'; P.ui.dineroVista = ''; P.render(); });
+    await page.click('[data-a="drawer-toggle"]'); await page.waitForTimeout(150);
+    const a0 = await page.evaluate(() => window.PG.ui.drawerOpen);
+    await page.goBack(); await page.waitForTimeout(250);
+    const a = await page.evaluate(() => ({ cajon: !!window.PG.ui.drawerOpen, tab: window.PG.ui.tab }));
+    await gotoTypes('dishes'); await page.waitForTimeout(150);
+    await page.click('[data-a="dish-new"]'); await page.waitForTimeout(150);
+    const b0 = await page.evaluate(() => document.getElementById('overlay').classList.contains('on') && window.PG.ui.tab + '/' + window.PG.ui.typesVista);
+    await page.goBack(); await page.waitForTimeout(250);
+    const b = await page.evaluate(() => ({ ventana: document.getElementById('overlay').classList.contains('on'), donde: window.PG.ui.tab + '/' + window.PG.ui.typesVista }));
+    check('707) el atrás del móvil con el cajón o una ventana abierta los cierra y no cambia la pantalla de detrás',
+      a0 && !a.cajon && a.tab === 'dinero' && b0 && !b.ventana && b.donde === b0, JSON.stringify({ a0, a, b0, b }));
+  }
+
+  // 708) el atrás del móvil no deja pulsaciones muertas ni se sale de la app habiendo a dónde volver: en el historial
+  // del navegador hay UNA entrada de la app mientras se pueda volver, y ninguna en el Mes sin nada abierto
+  {
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'month'; P.ui.calMode = 'month'; P.ui.hojaDia = ''; P.render(); P.ui.navHist = []; P.render(); });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { history.replaceState({ m708: 1 }, ''); window.__s708 = JSON.stringify(history.state); });
+    // seis pantallas dentro de Comer y un solo atrás: de vuelta en el Mes y sin nada apilado
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'food'; P.ui.foodVista = ''; P.render(); });
+    for (const v of ['quecomo', 'vitaminas', 'perfil', 'alimentos', 'platos', '']) await page.evaluate((v) => { const P = window.PG; P.ui.foodVista = v; P.render(); }, v);
+    await page.goBack(); await page.waitForTimeout(300);
+    const a = await page.evaluate(() => ({ tab: window.PG.ui.tab, base: JSON.stringify(history.state) === window.__s708, n: window.PG.ui._navPushes || 0 }));
+    // en el Mes, con la hoja de un día abierta y nada apilado antes: el atrás la cierra y sigues en la app
+    await page.evaluate(() => { const P = window.PG; P.ui.hojaDia = P.iso(new Date()); P.render(); });
+    await page.waitForTimeout(150);
+    const h0 = await page.evaluate(() => !!document.querySelector('#hojaDia .hoja'));
+    await page.goBack(); await page.waitForTimeout(300);
+    const b = await page.evaluate(() => ({ viva: !!window.PG, hoja: !!document.querySelector('#hojaDia .hoja'), tab: window.PG && window.PG.ui.tab, base: JSON.stringify(history.state) === window.__s708 })).catch(() => ({ viva: false }));
+    check('708) un solo atrás tras seis pantallas vuelve al Mes sin dejar pulsaciones muertas, y con una hoja abierta en el Mes la cierra en vez de salirse de la app',
+      a.tab === 'month' && a.base && a.n === 0 && h0 && b.viva && !b.hoja && b.tab === 'month' && b.base, JSON.stringify({ a, h0, b }));
+  }
+
+  // 709) el modo noche se apaga por cualquier salida: el atrás del móvil vuelve a Sueño y para su reloj, y «Vuelvo a la cama»
+  // no pierde la luz de pantalla (antes el atrás saltaba al Mes con el reloj vivo y la luz ya no se soltaba nunca)
+  {
+    await page.evaluate(() => { const P = window.PG; window.__n709 = { pide: 0, suelta: 0, ms: P.SN_T.nocheMs, wl: Object.getOwnPropertyDescriptor(Navigator.prototype, 'wakeLock') };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: () => { window.__n709.pide++; const l = { released: false, release: () => { l.released = true; window.__n709.suelta++; return Promise.resolve(); } }; return Promise.resolve(l); } } });
+      P.ui.navHist = []; P.ui.tab = 'hoy'; P.ui.hoyVista = 'sueno'; P.ui.snVista = ''; P.ui.snHoja = ''; P.render(); });
+    await page.click('#main [data-a="sn-vista"][data-v="noche"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.click('#nocheCapa [data-a="noche-empezar"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    const a = await page.evaluate(() => ({ fase: window.PG.nocheFase(), pide: window.__n709.pide }));
+    await page.goBack(); await page.waitForTimeout(300);
+    const b = await page.evaluate(() => ({ fase: window.PG.nocheFase(), tab: window.PG.ui.tab, hv: window.PG.ui.hoyVista, sv: window.PG.ui.snVista, capa: !!document.getElementById('nocheCapa'), suelta: window.__n709.suelta }));
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'hoy'; P.ui.hoyVista = 'sueno'; P.ui.snVista = ''; P.render(); });
+    // otra vez: empezar, que pasen los «20 min», «Vuelvo a la cama» y «Cerrar»: la luz pedida se suelta
+    await page.evaluate(() => { window.PG.SN_T.nocheMs = 300; });
+    await page.click('#main [data-a="sn-vista"][data-v="noche"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.click('#nocheCapa [data-a="noche-empezar"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(1500);
+    const c = await page.evaluate(() => window.PG.nocheFase());
+    await page.evaluate(() => { window.PG.SN_T.nocheMs = 20 * 60000; });
+    await page.click('#nocheCapa [data-a="noche-vuelvo"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.click('#nocheCapa [data-a="noche-dormido"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    const d = await page.evaluate(() => ({ fase: window.PG.nocheFase(), pide: window.__n709.pide, suelta: window.__n709.suelta }));
+    // y saliendo por una pestaña con el modo en marcha, también se apaga
+    await page.click('#main [data-a="sn-vista"][data-v="noche"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.click('#nocheCapa [data-a="noche-empezar"]', { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'gym'; P.render(); });
+    const e = await page.evaluate(() => ({ fase: window.PG.nocheFase(), pide: window.__n709.pide, suelta: window.__n709.suelta }));
+    await page.evaluate(() => { const P = window.PG, n = window.__n709; P.SN_T.nocheMs = n.ms; delete navigator.wakeLock; delete window.__n709; P.ui.tab = 'month'; P.ui.hoyVista = ''; P.ui.snVista = ''; P.render(); });
+    check('709) el modo noche se apaga por cualquier salida (atrás del móvil → Sueño, otra pestaña) y «Vuelvo a la cama» conserva la luz de pantalla para poder soltarla',
+      a.fase === 'espera' && a.pide === 1 && b.fase === '' && b.tab === 'hoy' && b.hv === 'sueno' && b.sv === '' && !b.capa && b.suelta === 1 &&
+      c === 'levanta' && d.fase === '' && d.pide === d.suelta && e.fase === '' && e.pide === e.suelta, JSON.stringify({ a, b, c, d, e }));
+  }
+
+  // 710) el escáner: un repintado dentro de Comida vuelve a enchufar la cámara al vídeo nuevo (se quedaba encendida y ciega),
+  // dos toques seguidos en «abrir la cámara» no dejan una cámara huérfana, y un código que no existe no deja «buscando…» fijo
+  {
+    await gotoFood('add', 'scan');
+    await page.evaluate(() => { const md = navigator.mediaDevices, orig = md.getUserMedia.bind(md); window.__c710 = { orig, streams: [] };
+      md.getUserMedia = (c) => orig(c).then((s) => { window.__c710.streams.push(s); return s; }); });
+    await page.click('#main [data-a="scan-start"]'); await page.waitForTimeout(400);
+    await page.fill('#scanQ', ''); await page.click('#main [data-a="scan-find"]'); await page.waitForTimeout(500);
+    const a = await page.evaluate(() => { const v = document.getElementById('scanV'), P = window.PG;
+      return { viva: !!P.ui.scanStream, enchufada: !!v && !!P.ui.scanStream && v.srcObject === P.ui.scanStream, caja: document.getElementById('scanBox').classList.contains('on') }; });
+    await page.click('#main [data-a="scan-stop"]'); await page.waitForTimeout(150);
+    // dos toques antes de que conteste la cámara
+    await page.evaluate(() => { const b = document.querySelector('#main [data-a="scan-start"]'); b.click(); b.click(); });
+    await page.waitForTimeout(600);
+    await page.click('#main [data-a="scan-stop"]'); await page.waitForTimeout(200);
+    const b = await page.evaluate(() => ({ abiertas: window.__c710.streams.length, vivas: window.__c710.streams.filter((s) => s.getTracks().some((t) => t.readyState === 'live')).length, ui: !!window.PG.ui.scanStream }));
+    // un código que no se encuentra
+    await page.fill('#scanEan', '123'); await page.click('#main [data-a="scan-go"]'); await page.waitForTimeout(700);
+    const c = await page.evaluate(() => (document.getElementById('scanOut') || {}).textContent || '');
+    await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.__c710.orig; delete window.__c710; const P = window.PG; P.pararEscaner(); P.ui.scanMsg = ''; P.ui.scanRes = []; P.render(); });
+    check('710) el escáner sigue viendo tras un repintado en Comida, dos toques en «abrir la cámara» no dejan ninguna encendida al parar, y un código que no existe no deja «buscando…» fijo',
+      a.viva && a.enchufada && a.caja && b.abiertas >= 3 && b.vivas === 0 && !b.ui && c !== '' && !/^buscando/.test(c), JSON.stringify({ a, b, c }));
+  }
+
+  // 711) un modo del Mes a medias (vacaciones, pincel) no sigue vivo fuera del Mes: al volver no hay barra y un toque en un día
+  // es un toque normal (antes el «Deshacer» del pincel reponía la rotación entera, con lo cambiado después en Ajustes)
+  {
+    await fijaHoy();
+    await page.evaluate(() => { const P = window.PG; window.__c711 = JSON.stringify(P.store); P.ui.tab = 'month'; P.ui.calMode = 'month'; P.ui.mesModo = null; P.ui.monSel = ''; P.ui.hojaDia = ''; P.render(); });
+    const dias = await page.evaluate(() => [...document.querySelectorAll('#main [data-a="mon-day"]')].map((e) => e.dataset.key || '').filter(Boolean).slice(10, 14));
+    const sel = (k) => '#main [data-a="mon-day"][data-key="' + k + '"]';
+    await page.evaluate((k) => { const P = window.PG; P.ui.hojaDia = k; P.ui.hojaMas = true; P.render(); }, dias[0]); await page.waitForTimeout(150);
+    await page.click('#hojaDia [data-a="hoja-mesmodo"][data-m="vac"]'); await page.waitForTimeout(150);
+    const a = await page.evaluate(() => JSON.stringify(window.PG.ui.mesModo));
+    await page.click('#calModes [data-a="tab"][data-t="hoy"]'); await page.waitForTimeout(150);
+    await page.click('#calModes [data-a="tab"][data-t="month"]'); await page.waitForTimeout(150);
+    const b = await page.evaluate(() => window.PG.ui.mesModo);
+    await page.click(sel(dias[2])); await page.waitForTimeout(150);
+    const c = await page.evaluate(() => JSON.stringify(window.PG.store.rotation) === JSON.stringify(JSON.parse(window.__c711).rotation));
+    await page.evaluate(() => { const P = window.PG; P.store = JSON.parse(window.__c711); delete window.__c711; P.ui.monSel = ''; P.ui.hojaDia = ''; P.save(); P.render(); });
+    await sueltaHoy();
+    check('711) unas vacaciones a medias en el Mes se abandonan al irse a otra pantalla: al volver, tocar un día no las cierra ni cambia el calendario',
+      /"vac"/.test(a) && b === null && c, JSON.stringify({ a, b, c, dias }));
+  }
+
+  // 712) una sesión de entreno olvidada horas no llega «en curso» a Hoy (antes solo se cerraba al pintar Entreno)
+  {
+    await fijaHoy();
+    const r = await page.evaluate(() => { const P = window.PG; window.__c712 = JSON.stringify(P.store);
+      P.ui.tab = 'gym'; P.ui.gymPanel = ''; P.render(); const g = P.store.gym; g.rutinas = [{ id: 'r712', nombre: 'T712', dias: [], ejercicios: [{ ex: 'Press banca (barra)', series: 3, reps: 8, rmax: 12 }] }]; const rt = g.rutinas[0];
+      P.ui.gymSesionActiva = null; const m = P.empezarRutina(rt.id); const viva = !!P.ui.gymSesionActiva;
+      if (viva) { const s = P.ui.gymSesionActiva; s.ts = s.ult = Date.now() - 10 * 3600e3; P.ui.gymSesionActiva = s; P.save(); }
+      return { viva, m: String(m || '') }; });
+    await page.click('[data-a="nav-cal"]'); await page.waitForTimeout(150);
+    await page.click('#calModes [data-a="tab"][data-t="hoy"]'); await page.waitForTimeout(200);
+    const a = await page.evaluate(() => ({ tab: window.PG.ui.tab, viva: !!window.PG.ui.gymSesionActiva, curso: /sesi[oó]n abierta|En curso/.test(document.getElementById('main').textContent) }));
+    await page.evaluate(() => { const P = window.PG; P.store = JSON.parse(window.__c712); delete window.__c712; P.ui.gymCerrada = null; P.ui.gymPanel = ''; P.ui.tab = 'month'; P.save(); P.render(); });
+    await sueltaHoy();
+    check('712) una sesión de entreno de hace 10 h se cierra sola al abrir Hoy, sin pasar por Entreno',
+      r.viva && a.tab === 'hoy' && !a.viva && !a.curso, JSON.stringify({ r, a }));
+  }
+
+  // 713) «añadir al plato» con el plato elegido ya borrado: vuelve a proponer uno que existe (se quedaba en «elige a qué plato» sin salida)
+  {
+    const v = await page.evaluate(() => { const P = window.PG; P.ui.tab = 'food'; P.ui.plato = null; P.ui.foodDest = ''; P.ui.foodDestPlato = 'plato-borrado-713';
+      return 'ean:' + Object.keys(P.store.food.eans || {})[0]; });
+    await page.evaluate((v) => { const P = window.PG; P.ui.foodSel = v; P.ui.foodCant = 100; P.ui.foodPos = 'comida'; P.ui.foodVista = 'cantidad'; P.render(); }, v);
+    await page.click('#main [data-a="food-dest"][data-d="plato"]'); await page.waitForTimeout(150);
+    const a = await page.evaluate(() => { const P = window.PG, s = document.querySelector('#main select[data-a="food-dest-plato"]');
+      return { dest: P.ui.foodDest, id: P.ui.foodDestPlato, existe: !!P.dishById(P.ui.foodDestPlato), sel: s ? s.value : null }; });
+    await page.evaluate(() => { const P = window.PG; P.ui.foodDest = ''; P.ui.foodDestPlato = ''; P.ui.foodVista = ''; P.ui.foodSel = ''; P.render(); });
+    check('713) con el plato de destino ya borrado, «plato» propone uno que existe y el desplegable lo enseña elegido',
+      a.dest === 'plato' && a.existe && a.sel === a.id, JSON.stringify({ v, a }));
+  }
+
+  // 714) la comida que puso la hoja de «Cena» no se queda puesta cuando la hoja se cambia por «cambiar el plan» y se cierra:
+  // la siguiente frase de la portada no va a la cena
+  {
+    await fijaHoy(12, 0, true);
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'food'; P.ui.foodVista = 'eje'; P.ui.foodDate = ''; P.ui.cjeHoja = null; P.ui.frPos = ''; P.ui.frase = null; P.ui.frTxt = null; P.render(); });
+    await page.locator('#main [data-a="cje-mom"][data-p="cena"]').first().click(); await page.waitForTimeout(200);
+    const a = await page.evaluate(() => ({ hoja: (window.PG.ui.cjeHoja || {}).v, pos: window.PG.ui.frPos }));
+    const hay = await page.locator('#hojaDia [data-a="cje-plato"]').count();
+    if (hay) await page.locator('#hojaDia [data-a="cje-plato"]').first().click();
+    else await page.evaluate(() => { const P = window.PG; P.ui.cjeHoja = { v: 'plato', w: 0, c: 'cena' }; P.render(); });
+    await page.waitForTimeout(200);
+    await page.evaluate(() => { const P = window.PG; P.ui.cjeHoja = null; P.render(); });   // como al elegir un plato: la hoja se va sin pasar por «cerrar»
+    const b = await page.evaluate(() => ({ hoja: window.PG.ui.cjeHoja, pos: window.PG.ui.frPos }));
+    await sueltaHoy();
+    check('714) al cambiar la hoja de «Cena» por «cambiar el plan», la cena deja de ser el destino de la siguiente frase', a.hoja === 'mom' && a.pos === 'cena' && !b.hoja && b.pos === '', JSON.stringify({ a, b, hay }));
+  }
+
+  // 715) la hoja «¿cuándo?» del apartado privado no espera abierta a la próxima vez que entres
+  {
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'consumo'; P.ui.cnFumo = true; P.render(); });
+    await page.click('[data-a="nav-cal"]'); await page.waitForTimeout(150);
+    const a = await page.evaluate(() => ({ tab: window.PG.ui.tab, fumo: window.PG.ui.cnFumo }));
+    check('715) al salir del apartado privado, su hoja «¿cuándo?» se cierra', a.tab !== 'consumo' && !a.fumo, JSON.stringify(a));
+  }
+
   check('sin errores de JavaScript no capturados durante la sesión', pageErrors.length === 0, JSON.stringify(pageErrors));
 
   await browser.close();

@@ -5236,17 +5236,20 @@ function camErrMsg(e){
   return (e&&e.message)||'sin más detalle';}
 function iniciarEscaner(){
   /* la cámara del móvil con el detector de códigos que trae Chrome; si no hay, se escribe el número */
-  if(ui.scanStream)pararEscaner();
-  const v=document.getElementById('scanV');
+  pararEscaner();const gen=_scanGen;   /* también anula una petición de cámara que aún no ha contestado */
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia))
     return Promise.resolve('la cámara necesita https y permiso: escribe el código abajo, el resultado es el mismo');
   return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(function(stream){
-    ui.scanStream=stream;if(v){v.srcObject=stream;if(v.play)v.play();}
-    const caja=document.getElementById('scanBox');if(caja)caja.classList.add('on');
+    /* si mientras se pedía el permiso se pulsó «parar», se abrió otra vez o se salió de Comida, esta cámara ya no
+       es de nadie: se apaga aquí (antes se quedaba encendida hasta recargar la app) */
+    if(gen!==_scanGen||ui.tab!=='food'){stream.getTracks().forEach(function(t){t.stop();});return null;}
+    ui.scanStream=stream;scanEngancha();
     if('BarcodeDetector' in window){
       const det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
       const tick=function(){if(!ui.scanStream)return;
-        det.detect(v).then(function(res){
+        const v=document.getElementById('scanV');
+        if(v)det.detect(v).then(function(res){
+          if(gen!==_scanGen)return;   /* un fotograma que llega con la cámara ya parada */
           if(res&&res.length&&res[0].rawValue){const inp=document.getElementById('scanEan');
             if(inp)inp.value=res[0].rawValue;pararEscaner();buscarYmostrar(res[0].rawValue);}
         }).catch(function(){});
@@ -5264,7 +5267,17 @@ function iniciarEscaner(){
     }
       return 'este navegador no lee códigos con la cámara: escribe el número debajo (hace lo mismo)';
   }).catch(function(e){return 'no he podido abrir la cámara ('+camErrMsg(e)+'): usa el buscador de abajo';});}
+let _scanGen=0;
+function scanEngancha(){
+  /* tras cada pintado: la cámara abierta se vuelve a enchufar al <video> nuevo (un repintado dentro de Comida la
+     dejaba encendida y ciega) y, si su pantalla ya no está, se apaga */
+  if(!ui.scanStream)return;
+  const v=document.getElementById('scanV');
+  if(!v){pararEscaner();return;}
+  if(v.srcObject!==ui.scanStream){v.srcObject=ui.scanStream;try{const pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
+  const caja=document.getElementById('scanBox');if(caja)caja.classList.add('on');}
 function pararEscaner(){
+  _scanGen++;
   if(ui.scanRaf)cancelAnimationFrame(ui.scanRaf);ui.scanRaf=null;
   if(ui.scanTimeout)clearTimeout(ui.scanTimeout);ui.scanTimeout=null;
   if(ui.scanStream){ui.scanStream.getTracks().forEach(function(t){t.stop();});ui.scanStream=null;}
@@ -5273,7 +5286,7 @@ function buscarYmostrar(code){
   const out=document.getElementById('scanOut');
   if(out)out.textContent='buscando '+code+'…';
   return buscarEan(code).then(function(r){
-    if(!r.ok){if(out)out.textContent=r.msg;flash(r.msg);return r;}
+    if(!r.ok){ui.scanMsg=r.msg;if(out)out.textContent=r.msg;flash(r.msg);return r;}   /* sin esto, el repintado dejaba «buscando …» fijo */
     /* antes se guardaba aquí mismo, sin enseñar el nombre: ahora sale la ficha y guardas tú */
     ui.scanPend=r.p;ui.scanMsg='';render();
     const nom=document.getElementById('scanNom');if(nom&&r.p.sinNombre){try{nom.focus();nom.select();}catch(e){}}
@@ -8134,6 +8147,15 @@ document.addEventListener('pointerdown',function(e){if(e.target&&e.target.closes
 
 /* ---------- modo noche: la regla de los 20 min sin mirar la hora ---------- */
 let _noche=null;
+/* EL MODO NOCHE, CON UNA SOLA SALIDA: fase 'espera' ↔ 'levanta' y fuera. Todo lo que lo apaga (Cerrar, Salir, el
+   atrás del móvil, irse a otra pantalla) pasa por nocheFuera(): antes el atrás quitaba la capa pero dejaba el
+   reloj corriendo y la pantalla sin poder apagarse toda la noche. */
+function nocheFuera(){const N=_noche;if(!N)return;clearTimeout(N.iv);try{N.lock&&N.lock.release();}catch(e){}_noche=null;}
+function nochePideLuz(){
+  const N=_noche;if(!N||N.pide||(N.lock&&!N.lock.released))return;
+  try{if(navigator.wakeLock){N.pide=true;
+    navigator.wakeLock.request('screen').then(function(l){N.pide=false;if(_noche===N)N.lock=l;else{try{l.release();}catch(e){}}}).catch(function(){N.pide=false;});}}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)nochePideLuz();});   /* al volver a la app el sistema ya soltó la luz */
 function renderSuenoNoche(){
   const N=_noche;
   const fase=!N?'inicio':N.fase;
@@ -16760,7 +16782,7 @@ function cjeHojaMom(h){
   /* una comida, todo dentro: lo apuntado (× para quitar), escribir lo que has comido ya dirigido a ella
      y lo que tocaba, que no se suma: se sustituye */
   const k=h.k||iso(new Date()),m=cjeMom(h.p),r=cjeComidas(k).filter(function(x){return x.p===m[0];})[0]||{e:[],pl:[],d:null,p:m[0],lbl:m[1]};
-  if(!ui.frPos)ui.frPos=m[2][0];
+  if(!ui.frPos){ui.frPos=m[2][0];ui.frPosHoja=true;}   /* puesto por la hoja, no por ti: se va con ella (AL_SALIR) */
   const S=cjeSuma(r.e),d=r.d,K=' data-k="'+esc(k)+'"',hoy=k===iso(new Date());
   const sem=cjeSemana().filter(function(x){return x.key===k;})[0];
   return '<div class="row"><div class="cjst">'+esc(m[1])+(hoy?'':' · '+esc(DIA3[parseDate(k).getDay()]))+'</div><span class="sp"></span>'+(r.e.length?'<span class="mini">'+fmtMil(S.kcal)+' kcal · '+S.prot+' g P</span>':'')+'</div>'+
@@ -26091,7 +26113,7 @@ function devuelveFoco(id){
   /* el campo que se estaba escribiendo, con el cursor al final */
   const nx=document.getElementById(id);
   if(nx){nx.focus();try{nx.setSelectionRange(nx.value.length,nx.value.length);}catch(e){}}}
-function trasPintar(){try{carrilScroll();}catch(e){}try{unidadesEnPantalla();}catch(e){}try{pintaHojaDia();}catch(e){}}
+function trasPintar(){try{scanEngancha();}catch(e){}try{carrilScroll();}catch(e){}try{unidadesEnPantalla();}catch(e){}try{pintaHojaDia();}catch(e){}}
 function buscaEnVivo(){
   const foco=document.activeElement,m=document.getElementById('main'),h=document.getElementById('hojaDia');
   const esCampo=!!(foco&&foco.id&&/^(INPUT|TEXTAREA)$/.test(foco.nodeName));
@@ -26189,9 +26211,8 @@ function navTras(){
   /* en cada render: si has cambiado de pantalla, la anterior va a la pila */
   const snap=navSnap(),j=JSON.stringify(snap);
   if(ui._navJ&&ui._navJ!==j&&!ui._navVolviendo){
-    ui.navHist=(ui.navHist||[]);ui.navHist.push(JSON.parse(ui._navJ));if(ui.navHist.length>NAV_MAX)ui.navHist.shift();
-    try{history.pushState({guardias:ui.navHist.length},'');ui._navPushes=(ui._navPushes||0)+1;}catch(e){}}
-  ui._navVolviendo=false;ui._navJ=j;
+    ui.navHist=(ui.navHist||[]);ui.navHist.push(JSON.parse(ui._navJ));if(ui.navHist.length>NAV_MAX)ui.navHist.shift();}
+  ui._navVolviendo=false;ui._navJ=j;navCentinela();
   /* a disco solo si la pantalla ha cambiado o hace más de un minuto: render() pasa por aquí mucho */
   const ahora=Date.now();
   if(j!==ui._navGuardJ||ahora-(ui._navGuardT||0)>60e3){
@@ -26206,14 +26227,22 @@ function navHojaAbierta(){return !!document.querySelector('#hojaDia .hoja');}
 function navVolverBtn(){return document.querySelector('#main .subcab .volver')||document.querySelector('#main .volver');}
 function navSeccionAnterior(){const h=ui.navHist||[];for(let i=h.length-1;i>=0;i--){if(h[i].tab&&h[i].tab!==ui.tab)return i;}return -1;}
 function navPuedeVolver(){return navHojaAbierta()||!!navVolverBtn()||navSeccionAnterior()>=0||ui.tab!==NAV_INICIO;}
-function navAtras(desdePop){
-  /* la pila del navegador va a la par que la de la app: el «‹ atrás» de la app también quita su
-     entrada. Antes solo se apilaban, y tras navegar un rato el botón atrás del móvil había que
-     pulsarlo unas diez veces para salir */
-  const r=navAtras0();
-  if(r&&!desdePop&&ui._navPushes>0){ui._navPushes--;ui._navIgnoraPop=true;try{history.back();}catch(e){ui._navIgnoraPop=false;}}
-  return r;}
+/* EL ATRÁS DEL MÓVIL, COMO MÁQUINA DE DOS ESTADOS: en el historial del navegador hay UNA entrada nuestra (el
+   «centinela») mientras haya a dónde volver dentro de la app, y ninguna cuando no. Antes se apilaba una por
+   pantalla: un salto de sección dejaba pulsaciones muertas antes de salir, y con una hoja abierta en el Mes (o
+   recién abierta la app en una sub‑pantalla) no había ninguna y el atrás se salía de la app. Se recoloca tras
+   cada pintado y al abrir el cajón o una ventana. */
+function navCapaAbierta(){const o=document.getElementById('overlay');return !!ui.drawerOpen||!!(o&&o.classList.contains('on'))||!!ui.snBanco||!!document.getElementById('nocheCapa');}
+function navCentinela(){
+  const hay=navPuedeVolver()||navCapaAbierta();
+  if(hay&&!ui._navPushes){try{history.pushState({guardias:1},'');ui._navPushes=1;}catch(e){}}
+  else if(!hay&&ui._navPushes>0&&!ui._navIgnoraPop){ui._navPushes=0;ui._navIgnoraPop=true;try{history.back();}catch(e){ui._navIgnoraPop=false;}}}
+function navAtras(desdePop){const r=navAtras0();navCentinela();return r;}
 function navAtras0(){
+  /* lo que está encima se cierra primero: el cajón, una ventana (como con Escape) y el modo noche */
+  if(ui.drawerOpen){closeDrawer();return true;}
+  {const o=document.getElementById('overlay');if(o&&o.classList.contains('on')){cancelModal();return true;}}
+  {const ns=document.querySelector('#nocheCapa [data-a="noche-salir"]');if(ns){ui._navVolviendo=true;ns.click();return true;}}
   if(ui.snBanco){ui.snBanco='';ui._navVolviendo=true;render();return true;}
   if(navHojaAbierta()){cerrarHojaDia();ui._navVolviendo=true;render();return true;}
   const v=navVolverBtn();
@@ -26227,18 +26256,42 @@ function navAtras0(){
   cerrarHojaDia();navAplica(o);ui._navVolviendo=true;render();window.scrollTo(0,0);return true;}
 function vistaRestaurar(){
   try{const x=JSON.parse(localStorage.getItem(NAV_KEY)||'null');
-    if(x&&x.v&&x.v.tab&&Date.now()-(+x.t||0)<12*3600e3)navAplica(x.v);}catch(e){}}
+    if(x&&x.v&&x.v.tab&&Date.now()-(+x.t||0)<12*3600e3)navAplica(x.v);
+    if(ui.snVista==='noche')ui.snVista='';   /* el modo noche no se reabre solo al volver a abrir la app */
+  }catch(e){}}
 window.addEventListener('popstate',function(){
   /* el botón atrás del móvil: si hay a dónde volver dentro de la app, se vuelve ahí */
   if(ui._navIgnoraPop){ui._navIgnoraPop=false;return;}   /* el que acabamos de quitar nosotros */
-  ui._navPushes=Math.max(0,(ui._navPushes||0)-1);
+  ui._navPushes=0;   /* el navegador se ha llevado el centinela; navAtras lo repone si aún queda a dónde volver */
   navAtras(true);});
+/* ===================== AL SALIR: lo que no sobrevive fuera de su pantalla =====================
+   Cada «modo» de la app es una máquina de estados pequeña (docs/MAQUINAS.md las lista todas). Casi todos los
+   fallos que han dado venían de lo mismo: se salía de la pantalla por un camino que no apagaba el modo (otra
+   pestaña, el atrás del móvil, un enlace) y el modo seguía vivo sin verse. Aquí se apagan TODOS, en un solo
+   sitio y antes de cada pintado, mirando solo dónde estás: da igual por dónde hayas salido.
+   Para un modo nuevo que solo valga en su pantalla: una fila aquí, no un `ui.x=null` en cada salida. */
+const AL_SALIR=[
+  /* el aviso de «mantén pulsado» es del Mes: se quedaba unos segundos tapando Hoy o Comer */
+  {de:'aviso del Mes',fuera:function(){return ui.tab!=='month';},haz:function(){const fm=document.querySelector('#flash[data-mes]');if(fm)fm.remove();}},
+  /* pincel, vacaciones o mover a medias: su barra solo se ve en el Mes, y «Deshacer» repone la rotación ENTERA
+     de cuando se pintó; con el modo vivo fuera del Mes, se llevaba por delante lo cambiado después en Ajustes */
+  {de:'modo del Mes',fuera:function(){return ui.tab!=='month';},haz:function(){ui.mesModo=null;}},
+  /* solo si de verdad se sale de Comida: un pintado de paso (p. ej. al filtrar) no debe apagar la cámara */
+  {de:'escáner',fuera:function(){return ui.tab!=='food';},haz:function(){if(ui.scanStream)pararEscaner();}},
+  /* la cortina se cierra al salir del 4:20, y la hoja «¿cuándo?» no espera abierta a la próxima vez */
+  {de:'cortina',fuera:function(){return ui.tab!=='consumo';},haz:function(){ui.cnAbierto=false;ui.cnPin=null;ui.cnMenu=null;ui.cnVer='';ui.cnAj=null;ui.cnFumo=null;}},
+  /* la comida que puso la hoja de «Cena» al abrirse: si la hoja se cambiaba por otra («cambiar el plan») se quedaba
+     puesta, y la siguiente frase escrita en la portada se apuntaba en la cena */
+  {de:'comida de la hoja',fuera:function(){return !(ui.tab==='food'&&ui.cjeHoja&&ui.cjeHoja.v==='mom');},haz:function(){if(ui.frPosHoja){ui.frPos='';ui.frPosHoja=false;}}},
+  /* la capa la quita pintaHojaDia(); aquí se paran su reloj y la luz de pantalla */
+  {de:'modo noche',fuera:function(){return !(ui.tab==='hoy'&&ui.hoyVista==='sueno'&&ui.snVista==='noche');},haz:nocheFuera}
+];
+function alSalir(){AL_SALIR.forEach(function(s){try{if(s.fuera())s.haz();}catch(e){}});}
 function renderNow(){
   /* «Semana» ya no existe («ni la uso»): quien llegue a ella (un enlace viejo, la última pestaña guardada) cae en Mes */
   if(ui.tab==='week'){ui.tab='month';ui.calMode='month';}
   /* el aviso de «mantén pulsado» es del Mes: si te vas a otra pantalla mientras se ve, se va contigo (se quedaba
      unos segundos tapando Hoy o Comer) */
-  if(ui.tab!=='month'){const fm=document.querySelector('#flash[data-mes]');if(fm)fm.remove();}
   try{document.body.dataset.tab=ui.tab;}catch(e0){}   /* para reglas de estilo por pestaña (44 px en Entreno) */
   _renderTick++;   /* invalida la caché de weekDays()/monthDays() de este render: se recalculan como mucho una vez cada uno */
   /* los platos de texto pasan a llevar alimentos (una vez por plato): de ahí salen sus macros y la compra */
@@ -26251,7 +26304,8 @@ function renderNow(){
     save();}
   /* el asistente del primer arranque se come la pantalla entera: todavía no hay nada que navegar */
   if(ui.arranque){rppCabecera();return tguVista();}
-  if(ui.scanStream&&ui.tab!=='food')pararEscaner();   /* solo si de verdad se sale de Comida: un render de paso (p. ej. al filtrar) no debe apagar la cámara */
+  alSalir();
+  if(ui.gymSesionActiva&&ui.tab!=='gym')cierreAutomatico();   /* una sesión olvidada horas no llega «en curso» a Hoy: antes solo se cerraba al pintar Entreno */
   const inCal=CAL_SET.has(ui.tab),inComer=COMER_SET.has(ui.tab);
   /* las cifras de las pestañas: la del mes solo se ve dentro de Calendario */
   const gn=setsDe(hoyKey()).length,gc=inCal?guardCount(monthDate.getFullYear(),monthDate.getMonth()):null;
@@ -26292,7 +26346,6 @@ function renderNow(){
     /* reiniciar la animación sin forzar un reflow síncrono (antes: void mm.offsetWidth) */
     requestAnimationFrame(function(){mm.classList.add('in');});}
   pintaBotonTema();
-  if(ui.tab!=='consumo'){ui.cnAbierto=false;ui.cnPin=null;ui.cnMenu=null;ui.cnVer='';ui.cnAj=null;}   /* la cortina se cierra al salir del 4:20 */
   ({hoy:renderHoy,month:renderMonth,food:renderFood,gym:renderGym,notas:renderNotas,habitos:renderHabitos,types:renderTypes,batches:renderBatches,import:renderImport,shop:renderShop,dinero:renderDinero,consumo:renderConsumo,eventos:renderEventos,estudio:renderEstudio,cfg:renderCfg,data:renderData,ajustes:renderAjustes}[ui.tab]||renderMonth)();
   /* el aviso de versión nueva se pega arriba del todo, salga la pantalla que salga: es lo único
      que importa en ese momento y no puede depender de en qué pestaña estés */
@@ -26338,13 +26391,13 @@ function openModal(title,html,onSave,extra){
 function abreModal(modal,onSave){
   $('#overlay').classList.add('on');modalSave=onSave;
   mejoraAccesibilidad(modal);
-  const f=focusablesIn(modal);(f[0]||modal).focus();}
+  const f=focusablesIn(modal);(f[0]||modal).focus();navCentinela();}
 function closeModal(){$('#overlay').classList.remove('on');modalSave=null;
   /* la comida que se editaba deja de estar «abierta»: si no, el siguiente «Guardar» de cualquier otra
      ventana (un plato, una tanda…) le escribía su nombre y su nota a esa comida */
   mealCtx=null;draftMeal=null;
   if(modalPrevFocus&&document.body.contains(modalPrevFocus)&&modalPrevFocus.focus)modalPrevFocus.focus();
-  modalPrevFocus=null;}
+  modalPrevFocus=null;navCentinela();}
 function openDrawer(){
   ui.drawerOpen=true;drawerPrevFocus=document.activeElement;
   const dr=$('#drawer');
@@ -26352,7 +26405,7 @@ function openDrawer(){
   dr.classList.add('on');dr.setAttribute('aria-hidden','false');
   $('#drawerScrim').classList.add('on');
   const mb=document.querySelector('[data-a="drawer-toggle"]');if(mb)mb.setAttribute('aria-expanded','true');
-  const f=focusablesIn(dr);(f[0]||dr).focus();}
+  const f=focusablesIn(dr);(f[0]||dr).focus();navCentinela();}
 function closeDrawer(){
   ui.drawerOpen=false;
   const dr=$('#drawer');
@@ -26360,7 +26413,7 @@ function closeDrawer(){
   $('#drawerScrim').classList.remove('on');
   const mb=document.querySelector('[data-a="drawer-toggle"]');if(mb)mb.setAttribute('aria-expanded','false');
   if(drawerPrevFocus&&document.body.contains(drawerPrevFocus)&&drawerPrevFocus.focus)drawerPrevFocus.focus();
-  drawerPrevFocus=null;}
+  drawerPrevFocus=null;navCentinela();}
 let confirmResolve=null;
 function confirmar(msg,textoSi){
   /* confirm() propio: mismo diálogo accesible que el resto de la app, en vez del cuadro nativo del navegador */
@@ -27794,7 +27847,8 @@ function act(a,el){
       /* la clase "on" del recuadro la pone iniciarEscaner() solo si la cámara llega a abrirse de
          verdad: si no hay permiso o no hay BarcodeDetector, no queremos un recuadro "encendido"
          con un vídeo en negro que parezca que está escaneando sin estarlo */
-      Promise.resolve(iniciarEscaner()).then(function(m){ui.scanMsg=m;
+      Promise.resolve(iniciarEscaner()).then(function(m){if(m==null)return;   /* una petición de cámara ya anulada no dice nada */
+        ui.scanMsg=m;
         const o=document.getElementById('scanOut');if(o)o.textContent=m;flash(m);});break;}
     case 'scan-stop':pararEscaner();ui.scanMsg='';ui.scanRes=[];ui.scanPend=null;render();break;
     case 'scan-pend-ok':{const p=ui.scanPend;if(!p)break;
@@ -28082,14 +28136,14 @@ function act(a,el){
       _pvt.iv=setInterval(function(){if(!_pvt||_pvt.fin)return;const q=document.getElementById('pvtQ');if(!q){pvtCorta(_pvt);_pvt=null;return;}q.textContent=Math.ceil(Math.max(0,_pvt.fin0-Date.now())/1000);
         if(Date.now()>=_pvt.fin0&&!_pvt.on)pvtAcaba();},250);break;}
     case 'pvt-parar':pvtCorta(_pvt);_pvt=null;render();break;
-    case 'noche-empezar':_noche={fase:'espera',t0:Date.now(),p:0};render();nocheTick();
-      try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(_noche)_noche.lock=l;}).catch(function(){});}catch(e){}break;
+    case 'noche-empezar':nocheFuera();_noche={fase:'espera',t0:Date.now(),p:0};render();nocheTick();nochePideLuz();break;
     case 'noche-aparca':{const t=((document.getElementById('nocheNota')||{}).value||'').trim();if(!t){flash('escribe una línea');break;}
       const r=addNota(t,iso(addDays(new Date(),new Date().getHours()<12?0:1)));if(!r||r.ok!==false)ui.nocheNota='';
       flash(r&&r.ok===false?r.msg:'Aparcado: mañana lo tienes en tus notas');render();break;}
-    case 'noche-vuelvo':nocheGuardaDesvelo();_noche={fase:'espera',t0:Date.now(),p:0};render();nocheTick();break;
-    case 'noche-dormido':case 'noche-salir':if(_noche){clearTimeout(_noche.iv);try{_noche.lock&&_noche.lock.release();}catch(e){}if(_noche.fase==='levanta'&&el.dataset.a==='noche-dormido')nocheGuardaDesvelo();}
-      _noche=null;ui.snVista='';render();break;
+    case 'noche-vuelvo':nocheGuardaDesvelo();if(!_noche)_noche={};clearTimeout(_noche.iv);
+      _noche.fase='espera';_noche.t0=Date.now();_noche.p=0;render();nocheTick();nochePideLuz();break;   /* el mismo objeto: conserva la luz de pantalla (antes se perdía y ya no se podía soltar) */
+    case 'noche-dormido':case 'noche-salir':if(_noche&&_noche.fase==='levanta'&&el.dataset.a==='noche-dormido')nocheGuardaDesvelo();
+      nocheFuera();ui.snVista='';render();break;
 
     case 'sn-cerrar':ui.hoyVista='';ui.snVista='';ui.snHoja='';render();window.scrollTo(0,0);break;
     case 'sn-vista':if(_pvt){pvtCorta(_pvt);_pvt=null;}ui.snVista=el.dataset.v||'';ui.snHoja='';render();window.scrollTo(0,0);break;
@@ -28261,7 +28315,9 @@ function act(a,el){
       render();break;}
     case 'fuera-fix-reset':{delete fueraMio()[String(el.dataset.v||'').replace(/^fuera:/,'')];save();flash('vuelve el dato de la cadena');render();break;}
     case 'food-tab':{ui.foodTab=el.dataset.t||'';render();break;}
-    case 'food-dest':{ui.foodDest=el.dataset.d||'hoy';if(ui.foodDest==='plato'&&!ui.foodDestPlato)ui.foodDestPlato=ui.plato?'__abierto':((store.dishes[0]||{}).id||'');render();break;}
+    case 'food-dest':{ui.foodDest=el.dataset.d||'hoy';
+      /* también si el plato elegido ya no existe (borrado, o «el que estás editando» ya cerrado): se quedaba en «elige a qué plato» sin salida */
+      if(ui.foodDest==='plato'&&!(ui.foodDestPlato==='__abierto'?ui.plato:dishById(ui.foodDestPlato||'')))ui.foodDestPlato=ui.plato?'__abierto':((store.dishes[0]||{}).id||'');render();break;}
     case 'food-adit':{const e=el.dataset.e||'';ui.foodAdit=ui.foodAdit===e?'':e;
       const n=document.getElementById('fcSello');if(n)n.outerHTML=selloHTML(e);else render();break;}
     case 'food-fav':{const v=el.dataset.v||'',l=favV(),k=l.indexOf(v);
@@ -30202,7 +30258,7 @@ document.addEventListener('change',e=>{
     case 'pm-obj':{const pm=pmS(),k=el.dataset.k;if(['kcal','p','c','g'].indexOf(k)>=0)pm.obj[k]=Math.max(0,Math.min(k==='kcal'?3000:400,Math.round(+el.value||0)));render();break;}
     case 'bowl-obj':{const B=bowlS(),k=el.dataset.k;if(['kcal','p','c','gr'].indexOf(k)>=0)B.obj[k]=Math.max(0,Math.min(k==='kcal'?3000:400,Math.round(+el.value||0)));render();break;}
     case 'tk-nom':{const t=ui.ticket,x=t&&t.leido&&t.leido.items[+el.dataset.i];if(x){x.nom=ticketNombre(el.value)||x.nom;render();}break;}
-    case 'fr-pos':{ui.frPos=el.value||'';if(ui.frase)ui.frase.pos=ui.frPos;lecRepinta('fr');break;}
+    case 'fr-pos':{ui.frPos=el.value||'';ui.frPosHoja=false;if(ui.frase)ui.frase.pos=ui.frPos;lecRepinta('fr');break;}
     case 'rut-copia':{if(!el.value)break;const t=ui.rutTipo||diaTipo(iso(new Date())),r=store.rutinas||(store.rutinas={});
       r[t]=rutinaDe(el.value).map(function(a){return Object.assign({},a);});save();flash('copiada la rutina de '+diaTipoInfo(el.value)[1].toLowerCase());render();break;}
     case 'food-cant-in':{const v=+String(el.value).replace(',','.');
@@ -30821,7 +30877,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){ui.c
 pedirPersistencia();   /* que el navegador no pueda borrarlo por falta de espacio */
 claudeBuscar();
 /* para las pruebas: la frase, la lectura en vivo y el repintado que no suelta el campo */
-Object.assign(window.PG,{recetarioTodo,recetarioCarga,recReventados,plmReglas,plmOllaMax,plmOllas,recPuede,snNocheEventos,mananaTramos,MICRO,colaAdd,recTexto,antojoElige,plmNuevo,plmReparto,plmUsar,plmCands,plGrupo,plmPlato,comboADish,nutInforme,nutLectura,nutCenaLloret,nutHistoria,nutTecho,nutSemanaActual,nutEsChoco,nutSoloCafe,tpLeer,tpTodos,tpAlim,tpGuardar,tpTenerLista,fraseApuntar,nutSemana,nutSuma,nutComida,nutConsejosDia,nutConsejosSemana,despensaAdd,frCambiaItem,fbLectura,fbRecetaPegada,fbLecturaReceta,FR_PLATOS,alimPorNombre,buscarRepinta,frEligeDuda,fraseLecturaHTML,alimIdx,frEnter,frIdx,
+Object.assign(window.PG,{nocheFase:function(){return _noche?_noche.fase:'';},recetarioTodo,recetarioCarga,recReventados,plmReglas,plmOllaMax,plmOllas,recPuede,snNocheEventos,mananaTramos,MICRO,colaAdd,recTexto,antojoElige,plmNuevo,plmReparto,plmUsar,plmCands,plGrupo,plmPlato,comboADish,nutInforme,nutLectura,nutCenaLloret,nutHistoria,nutTecho,nutSemanaActual,nutEsChoco,nutSoloCafe,tpLeer,tpTodos,tpAlim,tpGuardar,tpTenerLista,fraseApuntar,nutSemana,nutSuma,nutComida,nutConsejosDia,nutConsejosSemana,despensaAdd,frCambiaItem,fbLectura,fbRecetaPegada,fbLecturaReceta,FR_PLATOS,alimPorNombre,buscarRepinta,frEligeDuda,fraseLecturaHTML,alimIdx,frEnter,frIdx,
   cnTapado,cnPin,cnOculta,cnEstado,cnPinPone,cnAfecta,cnTolerancia,cnAbstinencia,cnTB,cnLloret,cuditPuntos,cnThc,habitoEstado,habitoAuto,rachaHabito,habPct,habCorto,
   asistS,asistTarjeta,asistHecho,cnKss,kssPon,expResultado,expActivo,storeParaCopia,semNumeros});
 registrarSW();

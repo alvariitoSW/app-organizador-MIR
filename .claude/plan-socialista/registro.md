@@ -4,6 +4,8 @@ Lo ya contado (para no repetirlo) y lo abierto (hasta que se cierre). Lo escribe
 tú puedes añadir o tachar a mano.
 
 ## Encargos aparcados
+- [aparc-maquinas-estado] (01/12) Auditoría de máquinas de estado: mapa en `docs/MAQUINAS.md`, 9 arreglos sin cambio visible con pruebas 707-715 (DECISIONS «Máquinas de estado», 01/12). **En la rama `ccr-ba575bc5-nynojj`, sin sellar ni pasar a `main`** (el usuario no lo ha pedido). Lo que no se tocó: issues #1-#12 de GitHub; los #9 (temporizadores de cocina), #10 (subida del calendario) y #11 (copia «por si acaso») esperan decisión del usuario.
+- [aparc-pruebas-diciembre] (01/12) Las pruebas 299 (vacaciones L→V, en cadena) y 302 (bus/taxi) caen desde el 01/12 también con el código anterior (dependen del mes real: diciembre → enero). Sin ellas en verde el hook no deja pasar nada a `main`.
 - ~~[aparc-plan-v3-desfasado]~~ ✅ 18/11, plan al día y cola única en `plan-v3.md` («El plan para acabar la 3.0»). Antes: (18/11) `plan-v3.md` sigue con P1, P2, P3 y la foto del plato (C1) como «por hacer» y están en `main` 2c89126 (05-10/11): ponerlas al día.
 - [aparc-hoy-rediseno] (18/11) Rediseño de Hoy pedido por el usuario; no estaba en `plan-v3.md`. Rama `claude/hoy-rediseno`. Maqueta primero (skill `redisena-seccion`).
 - [aparc-competencia-fase-3] Fase 3 de La Competencia en `main` 7633880 (03/11, run 41613839826 success, sellado). Lo que queda está en `plan-v3.md` → [v3-remate-competencia] (6 pasos, decididos por el usuario el 03/11). La rama `claude/la-competencia` solo va 2 commits por delante (plan y traspaso).
