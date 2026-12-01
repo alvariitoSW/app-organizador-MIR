@@ -1,10 +1,10 @@
 {
   "nota": "Hasta dónde se leyó cada fuente. Vacío = primera vez: se lee todo y se cuentan como mucho los últimos 7 días.",
-  "main": "6d2f5b9",
-  "rama": "6d2f5b9",
-  "actionsRun": 44382542721,
-  "decisionsLinea": 2773,
-  "issues": "0 abiertos",
-  "ultimaSesion": "2026-11-18",
-  "gastosFila": 76
+  "main": "2df24a6",
+  "rama": "2df24a6",
+  "actionsRun": 46712238370,
+  "decisionsLinea": 3001,
+  "issues": "9 abiertos (#1-#8, #12)",
+  "ultimaSesion": "2026-12-01",
+  "gastosFila": 77
 }
