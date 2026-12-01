@@ -4,7 +4,7 @@ Lo ya contado (para no repetirlo) y lo abierto (hasta que se cierre). Lo escribe
 tú puedes añadir o tachar a mano.
 
 ## Encargos aparcados
-- [aparc-maquinas-estado] (01/12) Auditoría de máquinas de estado: mapa en `docs/MAQUINAS.md`, 9 arreglos sin cambio visible con pruebas 707-715 (DECISIONS «Máquinas de estado», 01/12). **En `main` f7cd57e (01/12, sellado, run 46708622547 success).** Lo que no se tocó: issues #1-#12 de GitHub; los #9 (temporizadores de cocina), #10 (subida del calendario) y #11 (copia «por si acaso») esperan decisión del usuario.
+- [aparc-maquinas-estado] (01/12) Auditoría de máquinas de estado: mapa en `docs/MAQUINAS.md`, 9 arreglos sin cambio visible con pruebas 707-715 (DECISIONS «Máquinas de estado», 01/12). **En `main` f7cd57e (01/12, sellado, run 46708622547 success).** Lo que no se tocó: issues #1-#12 de GitHub; los #9, #10 y #11 se hicieron después (DECISIONS «Issues #9, #10 y #11», pruebas 716-719); quedan abiertos #1-#8 y #12.
 - ~~[aparc-pruebas-diciembre]~~ ✅ 01/12: las pruebas 299 y 302 caían por la fecha real (diciembre → enero, día 1); arregladas en la prueba (DECISIONS «Máquinas de estado»).
 - ~~[aparc-plan-v3-desfasado]~~ ✅ 18/11, plan al día y cola única en `plan-v3.md` («El plan para acabar la 3.0»). Antes: (18/11) `plan-v3.md` sigue con P1, P2, P3 y la foto del plato (C1) como «por hacer» y están en `main` 2c89126 (05-10/11): ponerlas al día.
 - [aparc-hoy-rediseno] (18/11) Rediseño de Hoy pedido por el usuario; no estaba en `plan-v3.md`. Rama `claude/hoy-rediseno`. Maqueta primero (skill `redisena-seccion`).

@@ -14667,8 +14667,29 @@ let _cocIv=null,_cocLock=null,_cocLuzPide=false;
 function cocinaTmpNuevo(nom,min,plato){
   const t={id:'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4),n:nom,plato:plato||'',resta:min*60000,fin:Date.now()+min*60000,pausa:false,hecho:false};
   cocinaTmpS().push(t);cocinaPulso();return t;}
+/* LOS TEMPORIZADORES SOBREVIVEN A RECARGAR: se guardan aparte (no van en la copia ni en tus datos) con su hora de
+   fin, y al abrir la app siguen por donde iban; el que acabó con la app cerrada sale como «listo HH:MM». Y los que
+   acaban en menos de ~5 min se le pasan al service worker para que avise con el móvil bloqueado (más no puede:
+   el navegador lo corta a los 5 min, igual que con el descanso del gym). */
+const COC_KEY='guardias-cocina-tmp';let _cocGuardJ='',_cocSwJ='';
+function cocinaGuarda(){
+  const l=cocinaTmpS(),j=l.length?JSON.stringify(l):'';
+  if(j!==_cocGuardJ){_cocGuardJ=j;try{if(j)localStorage.setItem(COC_KEY,j);else localStorage.removeItem(COC_KEY);}catch(e){}}
+  const ahora=Date.now(),pide=typeof Notification!=='undefined'&&Notification.permission==='granted';
+  const cortos=pide?l.filter(function(t){return !t.pausa&&!t.hecho&&t.fin-ahora<=290000;}).map(function(t){return {id:t.id,fin:t.fin,titulo:'⏰ '+t.n,cuerpo:t.plato||'Cocina'};}):[];
+  const sj=JSON.stringify(cortos);
+  if(sj!==_cocSwJ){_cocSwJ=sj;swMensaje({tipo:'temporizadores',lista:cortos.map(function(c){return {id:c.id,ms:Math.max(0,c.fin-Date.now()),titulo:c.titulo,cuerpo:c.cuerpo};})});}}
+function cocinaCarga(){
+  let l=null;try{l=JSON.parse(localStorage.getItem(COC_KEY)||'null');}catch(e){}
+  if(!Array.isArray(l)||cocinaTmpS().length)return;
+  const ahora=Date.now();
+  ui.cocinaTmp=l.filter(function(t){return t&&typeof t==='object'&&typeof t.id==='string'&&/^t[a-z0-9]+$/.test(t.id)&&isFinite(+t.fin)&&isFinite(+t.resta)&&
+      (t.pausa||ahora-(+t.fin)<3*3600e3);})   /* uno que acabó hace más de 3 h ya no pinta nada */
+    .slice(0,12).map(function(t){return {id:t.id,n:String(t.n||'Temporizador').slice(0,60),plato:String(t.plato||'').slice(0,80),resta:+t.resta,fin:+t.fin,pausa:!!t.pausa,hecho:!!t.hecho,finHora:t.hecho?String(t.finHora||'').slice(0,5):undefined};});
+  if(ui.cocinaTmp.length){cocinaPulso();cocinaTick();}}
 function cocinaPulso(){
   /* el reloj de un segundo solo corre mientras haya algún temporizador en marcha */
+  cocinaGuarda();
   const hay=cocinaTmpS().some(function(t){return !t.pausa&&!t.hecho;});
   if(hay&&!_cocIv)_cocIv=setInterval(cocinaTick,1000);
   if(!hay&&_cocIv){clearInterval(_cocIv);_cocIv=null;}}
@@ -25282,7 +25303,10 @@ function calSyncAhoraSiToca(){
      estaba en curso y la firma se tomaba después, ya con el cambio dentro («Al día» sin estarlo) */
   const fin=function(){_syncEnCurso=false;let otra=false;try{otra=calSyncPendiente();}catch(e){}if(otra)calSyncPide();};
   calSyncSubir(true).then(fin).catch(fin);}
-async function calSyncSubir(callado){
+let _syncSubiendo=0;   /* cualquier subida en marcha, automática o a mano */
+function calSyncSubir(callado){_syncSubiendo++;const fin=function(){_syncSubiendo=Math.max(0,_syncSubiendo-1);};
+  return calSyncSubir0(callado).then(function(r){fin();return r;},function(e){fin();throw e;});}
+async function calSyncSubir0(callado){
   /* sube los CUATRO ficheros, uno por calendario de Google. Si alguno falla se dice cuál: subir
      tres de cuatro y callarlo dejaría un calendario desfasado sin que se notara. */
   const c=calSyncCfg();
@@ -26614,6 +26638,8 @@ function act(a,el){
     case 'calsync-copiar':{const u=calSyncURL(el.dataset.g||'');
       if(u)copy(u);break;}
     case 'calsync-nuevo':{
+      /* con una subida a medias, lo que aún falta por subir iría a parar a la dirección vieja después de borrarla */
+      if(_syncSubiendo){flash('Se está subiendo el calendario: espera unos segundos y vuelve a tocar');break;}
       confirmar('Las cuatro direcciones de ahora dejan de funcionar y tendrás que volver a suscribir los cuatro calendarios en Google. Hazlo si crees que alguien más las tiene.','Sí, cambiarla')
         .then(function(si){if(!si)return;
           /* las de antes se BORRAN en el Worker: cambiar solo la del móvil dejaba tus guardias a la
@@ -28474,10 +28500,7 @@ function act(a,el){
     case 'app-actualizar':{flash('actualizando…');
       /* recarga saltándose la caché: el service worker ya pide con no-store, pero la propia
          navegación también tiene que salir a la red */
-      setTimeout(function(){location.reload();
-/* al arrancar, si quedó algo sin subir del calendario. Con retardo: primero que pinte la app, que
-   es lo que él está esperando ver. */
-try{setTimeout(function(){try{calSyncAhoraSiToca();}catch(e){}},4000);}catch(e){}},120);break;}
+      setTimeout(function(){location.reload();},120);break;}
     case 'lector-guia':ui.lectorGuia=!ui.lectorGuia;render();break;
     case 'ir-lector':ui.lectorGuia=true;irACard('ajustes','lector');break;
     case 'imp-claude':impConClaude();break;
@@ -28782,7 +28805,13 @@ function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=
   try{document.execCommand('copy');flash('Copiado');}catch(e){flash('Copia manual: selecciona el texto');}ta.remove();}
 function reemplazarDatos(o,etiqueta,msg){
   /* importar, volver al ejemplo o restaurar una copia: siempre con una foto de cómo estaba antes */
-  return copiasGuardar(etiqueta).then(function(){normalize(o);store=o;_noPisar=false;olvidaSitios();save();ui.copias=null;render();flash(msg);});}
+  return copiasGuardar(etiqueta).then(function(ok){
+    const sigue=function(m){normalize(o);store=o;_noPisar=false;olvidaSitios();save();ui.copias=null;render();flash(m);};
+    if(ok)return sigue(msg);
+    /* la copia «por si acaso» no se ha podido guardar (el navegador no deja usar su almacén): antes se seguía
+       igual y el aviso decía «tienes una copia de antes» sin tenerla */
+    return confirmar('No he podido guardar la copia de cómo está ahora. Si sigues, lo que tienes ahora no se podrá recuperar.','Seguir sin copia')
+      .then(function(si){if(si)sigue(String(msg||'').replace(/\s*\(tienes una copia[^)]*\)/,''));});});}
 function copiaNombre(){return 'planning-guardias-'+iso(new Date())+'.json';}
 function copiaJSON(){return JSON.stringify(storeParaCopia(),null,1);}
 function storeParaCopia(){
@@ -30866,6 +30895,11 @@ if(ui.arranque&&ui.imp&&(ui.imp.txt||ui.imp.url))ui.arranque=null;
 impAutoDesdeEnlace();   /* con un enlace a la vista, la receta se carga sola */
 render();
 accionEjecuta();   /* K4: el botón del widget, ya con la app pintada */
+/* al arrancar, si quedó algo sin subir del calendario (cambiaste una guardia y cerraste la app antes de los 9 s).
+   Con retardo: primero que pinte la app. Este bloque estaba pegado dentro de «actualizar», detrás de la recarga,
+   y no se ejecutaba nunca. */
+try{setTimeout(function(){try{calSyncAhoraSiToca();}catch(e){}},4000);}catch(e){}
+cocinaCarga();   /* los temporizadores de cocina que estaban en marcha */
 avisarBackupSiToca();
 copiaDiaria();          /* una foto de tus datos al día, las últimas 7, en este móvil */
 fpCarga().then(function(){if(Object.keys(FP_MINI).length&&ui.tab==='food')render();});   /* las miniaturas del plato (30 días, fuera de las copias) */
@@ -30877,7 +30911,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){ui.c
 pedirPersistencia();   /* que el navegador no pueda borrarlo por falta de espacio */
 claudeBuscar();
 /* para las pruebas: la frase, la lectura en vivo y el repintado que no suelta el campo */
-Object.assign(window.PG,{nocheFase:function(){return _noche?_noche.fase:'';},recetarioTodo,recetarioCarga,recReventados,plmReglas,plmOllaMax,plmOllas,recPuede,snNocheEventos,mananaTramos,MICRO,colaAdd,recTexto,antojoElige,plmNuevo,plmReparto,plmUsar,plmCands,plGrupo,plmPlato,comboADish,nutInforme,nutLectura,nutCenaLloret,nutHistoria,nutTecho,nutSemanaActual,nutEsChoco,nutSoloCafe,tpLeer,tpTodos,tpAlim,tpGuardar,tpTenerLista,fraseApuntar,nutSemana,nutSuma,nutComida,nutConsejosDia,nutConsejosSemana,despensaAdd,frCambiaItem,fbLectura,fbRecetaPegada,fbLecturaReceta,FR_PLATOS,alimPorNombre,buscarRepinta,frEligeDuda,fraseLecturaHTML,alimIdx,frEnter,frIdx,
+Object.assign(window.PG,{cocinaTmpNuevo,nocheFase:function(){return _noche?_noche.fase:'';},recetarioTodo,recetarioCarga,recReventados,plmReglas,plmOllaMax,plmOllas,recPuede,snNocheEventos,mananaTramos,MICRO,colaAdd,recTexto,antojoElige,plmNuevo,plmReparto,plmUsar,plmCands,plGrupo,plmPlato,comboADish,nutInforme,nutLectura,nutCenaLloret,nutHistoria,nutTecho,nutSemanaActual,nutEsChoco,nutSoloCafe,tpLeer,tpTodos,tpAlim,tpGuardar,tpTenerLista,fraseApuntar,nutSemana,nutSuma,nutComida,nutConsejosDia,nutConsejosSemana,despensaAdd,frCambiaItem,fbLectura,fbRecetaPegada,fbLecturaReceta,FR_PLATOS,alimPorNombre,buscarRepinta,frEligeDuda,fraseLecturaHTML,alimIdx,frEnter,frIdx,
   cnTapado,cnPin,cnOculta,cnEstado,cnPinPone,cnAfecta,cnTolerancia,cnAbstinencia,cnTB,cnLloret,cuditPuntos,cnThc,habitoEstado,habitoAuto,rachaHabito,habPct,habCorto,
   asistS,asistTarjeta,asistHecho,cnKss,kssPon,expResultado,expActivo,storeParaCopia,semNumeros});
 registrarSW();

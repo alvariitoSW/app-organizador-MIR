@@ -19458,6 +19458,68 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
     check('715) al salir del apartado privado, su hoja «¿cuándo?» se cierra', a.tab !== 'consumo' && !a.fumo, JSON.stringify(a));
   }
 
+  // ===== ISSUES #9, #10 y #11 (716-719) =====
+  // 716) un temporizador de cocina en marcha sobrevive a recargar la app: al volver sale su aviso «listo», y «Hecho» lo quita del todo
+  // (antes vivía solo en memoria: «actualizar» o que Android matara la pestaña lo borraba sin rastro)
+  {
+    await page.evaluate(() => { const P = window.PG; P.ui.cocinaTmp = []; P.ui.tab = 'month'; P.render(); P.cocinaTmpNuevo('Huevos 716', 0.03, 'Prueba'); });
+    const a = await page.evaluate(() => ({ n: window.PG.ui.cocinaTmp.length, guardado: /Huevos 716/.test(localStorage.getItem('guardias-cocina-tmp') || '') }));
+    await page.reload(); await page.waitForFunction(() => !!(window.PG && window.PG.ui), null, { timeout: 15000 }); await page.waitForTimeout(2600);
+    const b = await page.evaluate(() => ({ n: (window.PG.ui.cocinaTmp || []).length, alarma: ((document.getElementById('ccAlarma') || {}).textContent || '') }));
+    await page.click('#ccAlarma [data-a="cc-quita"]', { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(150);
+    const c = await page.evaluate(() => ({ n: (window.PG.ui.cocinaTmp || []).length, guardado: localStorage.getItem('guardias-cocina-tmp'), alarma: !!document.getElementById('ccAlarma') }));
+    await page.evaluate(() => { window.PG.ui.cocinaTmp = []; try { localStorage.removeItem('guardias-cocina-tmp'); } catch (e) {} const x = document.getElementById('ccAlarma'); if (x) x.remove(); });
+    check('716) un temporizador de cocina sobrevive a recargar la app: al volver avisa «listo» y «Hecho» lo quita también de lo guardado',
+      a.n === 1 && a.guardado && b.n === 1 && /Huevos 716 · listo/.test(b.alarma) && c.n === 0 && !c.guardado && !c.alarma, JSON.stringify({ a, b, c }));
+  }
+
+  // 717) lo que quedó sin subir del calendario se sube solo al abrir la app (el bloque estaba detrás de la recarga de «actualizar» y no corría nunca)
+  // Y la 718: «cambiar la dirección» no se puede lanzar con una subida a medias
+  {
+    // un botón con esa acción: el que haya en pantalla o, si su tarjeta no está a la vista, uno puesto en #main (pasa por act() igual)
+    const pulsa7 = async (a) => { await page.evaluate((a) => { let b = document.querySelector('#main [data-a="' + a + '"]');
+      if (!b) { b = document.createElement('button'); b.dataset.a = a; b.textContent = a; b.id = 'p7-' + a; document.getElementById('main').appendChild(b); } b.click(); }, a); await page.waitForTimeout(200); };
+    let puts = 0, lento = 0;
+    await page.route('https://cal717.example.workers.dev/**', async (r) => { if (r.request().method() === 'PUT') puts++; if (lento) await new Promise((f) => setTimeout(f, lento)); await r.fulfill({ status: 200, body: 'ok' }); });
+    await page.evaluate(() => { const P = window.PG; window.__g717 = JSON.stringify(P.store.rotation.calSync || {});
+      const c = P.calSyncCfg(); c.url = 'https://cal717.example.workers.dev'; c.token = 'secreto'; c.buzon = P.buzonNuevo(); c.auto = true; c.firma = ''; c.ultima = ''; P.save(); });
+    const guardado = await page.evaluate(() => window.__g717);
+    const pend = await page.evaluate(() => window.PG.calSyncPendiente());
+    await page.reload(); await page.waitForFunction(() => !!(window.PG && window.PG.ui), null, { timeout: 15000 });
+    const p0 = puts; await page.waitForTimeout(5500);
+    const a = { pend, antes: p0, despues: puts, alDia: await page.evaluate(() => !window.PG.calSyncPendiente()) };
+    // 718: una subida lenta en marcha y un toque en «cambiar la dirección»
+    lento = 1500;
+    await page.evaluate(() => { const P = window.PG; P.calSyncCfg().firma = ''; window.__s718 = P.calSyncSubir(true); });
+    await pulsa7('calsync-nuevo');
+    const b = await page.evaluate(() => ({ ventana: document.getElementById('overlay').classList.contains('on'), aviso: ((document.getElementById('flash') || {}).textContent || '') }));
+    await page.evaluate(() => window.__s718); lento = 0;
+    await pulsa7('calsync-nuevo');
+    const c = await page.evaluate(() => document.getElementById('overlay').classList.contains('on'));
+    await page.click('#modal [data-a="m-cancel"]', { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(150);
+    await page.evaluate((g) => { const P = window.PG; P.store.rotation.calSync = JSON.parse(g); P.save(); document.querySelectorAll('[id^="p7-"]').forEach((e) => e.remove()); P.render(); }, guardado);
+    await page.unroute('https://cal717.example.workers.dev/**');
+    check('717) al abrir la app, el calendario que quedó sin subir se sube solo a los pocos segundos', a.pend && a.despues - a.antes >= 4 && a.alDia, JSON.stringify(a));
+    check('718) con el calendario subiéndose, «cambiar la dirección» avisa y espera; al acabar, pregunta como siempre', !b.ventana && /Se está subiendo el calendario/.test(b.aviso) && c, JSON.stringify({ b, c }));
+  }
+
+  // 719) si la copia «por si acaso» no se puede guardar, restaurar el ejemplo lo dice y pregunta antes de seguir (antes seguía y decía «tienes una copia»)
+  {
+    // un botón con esa acción: el que haya en pantalla o, si su tarjeta no está a la vista, uno puesto en #main (pasa por act() igual)
+    const pulsa7 = async (a) => { await page.evaluate((a) => { let b = document.querySelector('#main [data-a="' + a + '"]');
+      if (!b) { b = document.createElement('button'); b.dataset.a = a; b.textContent = a; b.id = 'p7-' + a; document.getElementById('main').appendChild(b); } b.click(); }, a); await page.waitForTimeout(200); };
+    await page.evaluate(() => { const P = window.PG; P.store.meta.marca719 = 1; P.save(); window.__tx719 = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function () { throw new Error('sin almacén'); };
+      P.ui.tab = 'data'; P.ui.datosVista = ''; P.render(); });
+    await pulsa7('reset');
+    await page.click('#modal [data-a="confirm-yes"]', { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(400);
+    const a = await page.evaluate(() => ({ ventana: document.getElementById('overlay').classList.contains('on'), txt: document.getElementById('modal').textContent || '', sigue: window.PG.store.meta.marca719 === 1 }));
+    await page.click('#modal [data-a="m-cancel"]', { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(200);
+    const b = await page.evaluate(() => ({ ventana: document.getElementById('overlay').classList.contains('on'), sigue: window.PG.store.meta.marca719 === 1 }));
+    await page.evaluate(() => { const P = window.PG; IDBDatabase.prototype.transaction = window.__tx719; delete window.__tx719; delete P.store.meta.marca719; P.save(); document.querySelectorAll('[id^="p7-"]').forEach((e) => e.remove()); P.ui.tab = 'month'; P.render(); });
+    check('719) si no se puede guardar la copia de antes, «Restaurar el ejemplo» lo avisa y, al cancelar, tus datos siguen como estaban',
+      a.ventana && /No he podido guardar la copia/.test(a.txt) && a.sigue && !b.ventana && b.sigue, JSON.stringify({ a, b }));
+  }
+
   check('sin errores de JavaScript no capturados durante la sesión', pageErrors.length === 0, JSON.stringify(pageErrors));
 
   await browser.close();

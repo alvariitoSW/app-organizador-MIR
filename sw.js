@@ -203,6 +203,7 @@ function cachePrimero(req){
    worker no puede durar para siempre —Chrome lo corta a los ~5 minutos—, así que es para descansos,
    no para programar avisos de dentro de horas (eso va por Google Calendar). */
 let _descanso=null;
+const _temps={};
 /* lo común a todos los avisos: el icono y a dónde lleva tocarlos */
 const AVISO_BASE={icon:new URL('icon.svg',RAIZ).href,data:{url:RAIZ.href}};
 self.addEventListener('message',function(e){
@@ -222,6 +223,20 @@ self.addEventListener('message',function(e){
           return self.registration.showNotification(d.titulo||'Descanso terminado',Object.assign({body:d.cuerpo||'',tag:'descanso',
             renotify:true,vibrate:[250,120,250]},AVISO_BASE));
         }).then(fin,fin);},ms);}));
+    return;}
+  if(d.tipo==='temporizadores'){
+    /* los temporizadores de cocina a los que les quedan menos de ~5 min: la lista entera cada vez (sustituye a la anterior) */
+    Object.keys(_temps).forEach(function(k){clearTimeout(_temps[k].t);_temps[k].fin();delete _temps[k];});
+    (Array.isArray(d.lista)?d.lista:[]).slice(0,12).forEach(function(x){
+      if(!x||typeof x.id!=='string')return;
+      const ms=Math.max(0,Math.min(290000,+x.ms||0));
+      e.waitUntil(new Promise(function(fin){
+        _temps[x.id]={fin:fin,t:setTimeout(function(){delete _temps[x.id];
+          self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(cs){
+            if(cs.some(function(c){return c.visibilityState==='visible';}))return;
+            return self.registration.showNotification(String(x.titulo||'Temporizador').slice(0,80),Object.assign({body:String(x.cuerpo||'').slice(0,120),tag:x.id,
+              renotify:true,vibrate:[250,120,250,120,250]},AVISO_BASE));
+          }).then(fin,fin);},ms)};}));});
     return;}
   if(d.tipo==='aviso'){
     e.waitUntil(self.registration.showNotification(d.titulo||'Guardias',Object.assign({body:d.cuerpo||'',tag:d.tag||'aviso'},AVISO_BASE)).catch(function(){}));}
