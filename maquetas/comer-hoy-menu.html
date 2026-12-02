@@ -1,0 +1,108 @@
+<!doctype html><html lang="es" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Maquetas · Comer: Hoy y menú de la semana</title><link rel="stylesheet" href="../styles.css">
+<style>
+body{margin:0;padding:24px;background:#05080f;color:var(--ink);font:14px/1.35 system-ui,sans-serif;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.art{width:390px}.art h3{margin:0 0 4px;font-size:15px}.art p.nota{margin:0 0 10px;font-size:12.5px;color:var(--ink2);min-height:48px}
+.ph{width:390px;height:844px;background:var(--bg);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{height:53px;flex:none;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.bar{height:65px;flex:none;display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);background:var(--card);font-size:11px;color:var(--ink2)}
+.bar b{color:var(--brand)}
+.sc{flex:1;overflow:hidden;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:6px}.seg span{flex:1;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.seg .on{color:var(--ink);border-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.mini{font-size:12.5px;color:var(--ink2)}
+.cap{font-size:11px;letter-spacing:.08em;color:var(--ink2);font-weight:700}
+.big{font-size:28px;font-weight:800;line-height:1}
+.pb{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--brand)}
+.pb.p i{background:#6aa2ff}
+.btn{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:var(--base-3);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0 12px;font:inherit}
+.ok{width:48px;height:48px;border-radius:50%;background:var(--brand);color:var(--sobre-marca);font-weight:800;border:0;display:flex;align-items:center;justify-content:center;flex:none}
+.ok.hecho{background:var(--ok)}.ok.vacio{background:transparent;border:2px solid var(--brand);color:var(--brand)}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0}
+.slot b{display:block}.slot .t{font-size:11px;letter-spacing:.08em;color:var(--ink2);font-weight:700}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--marca-suave);font-size:12px}
+.inp{display:flex;gap:8px;align-items:center}.inp .f{flex:1;height:48px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;color:var(--ink2);background:var(--card)}
+.warnr{border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
+.grid7{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:stretch}
+.cel{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:12.5px;text-align:center;padding:2px 4px}
+.dia{display:flex;align-items:center;justify-content:center;color:var(--ink2);font-weight:700}
+.hoja{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--borde-fuerte);border-radius:20px 20px 0 0;padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tipos .btn{justify-content:flex-start;gap:8px}
+.cnt{display:flex;gap:6px;flex-wrap:wrap}.cnt span{font-size:12.5px;padding:4px 10px;border-radius:12px;background:var(--base-3)}.cnt .ya{background:var(--bien-suave)}
+.cifras{width:100%;font-size:13px;color:var(--ink2)}.cifras b{color:var(--ink)}
+</style></head><body>
+
+<!-- ============ A · EL MENÚ MANDA ============ -->
+<div class="art"><h3>A · «El menú manda» (recomendada)</h3><p class="nota">Hoy = el menú del día con un ✓ por comida. Una sola tarjeta «Te queda». Lo que no estaba previsto: una línea «Otra cosa».</p>
+<div class="ph" id="A"><div class="top">‹ atrás <span class="sp"></span>☀</div>
+<div class="sc">
+ <div class="seg"><span class="on">Hoy</span><span>Semana</span><span>Casa</span></div>
+ <div class="row"><span class="btn">‹</span><b class="sp" style="text-align:center">Hoy · mié 16</b><span class="btn" style="opacity:.4">›</span></div>
+ <div class="card"><div class="row"><div><div class="big">1.040</div><div class="mini">kcal te quedan</div></div><div style="margin-left:18px"><div class="big">84 g</div><div class="mini">proteína por tomar</div></div></div>
+  <div class="pb"><i style="width:53%"></i></div><div class="pb p"><i style="width:40%"></i></div></div>
+ <div class="card" style="padding:4px 12px">
+  <div class="slot"><button class="ok hecho">✓</button><div class="sp"><span class="t">DESAYUNO · 7:10</span><b>Tostada con aceite y café</b></div><span class="mini">280</span></div>
+  <div class="slot"><button class="ok hecho">✓</button><div class="sp"><span class="t">COMIDA · 14:00</span><b>Legumbre con verdura</b></div><span class="mini">880</span></div>
+  <div class="slot"><button class="ok vacio">✓</button><div class="sp"><span class="t">MERIENDA</span><b>Fruta + yogur</b></div><span class="mini">~220</span></div>
+  <div class="slot"><button class="ok vacio">✓</button><div class="sp"><span class="t">CENA</span><b>Pescado con ensalada</b></div><span class="mini">~480</span></div>
+ </div>
+ <div class="inp"><div class="f">✍ Otra cosa… «2 huevos y una tostada»</div><button class="btn" style="background:var(--brand);color:var(--sobre-marca);border:0;font-weight:700">Apuntar</button></div>
+ <div class="row" style="gap:8px;overflow:hidden"><span class="chip">↺ Repetir comida de ayer</span><span class="chip warnr">🛒 Toca compra</span></div>
+</div><div class="bar"><span>Calendario</span><span>Entreno</span><span><b>Comer</b></span><span>Más</span></div></div></div>
+
+<!-- ============ B · CUÁNTO QUEDA ============ -->
+<div class="art"><h3>B · «Cuánto queda» primero</h3><p class="nota">Lo que decide qué comer (kcal y proteína que quedan) arriba y grande; debajo, lo que toca como chips de un toque.</p>
+<div class="ph" id="B"><div class="top">‹ atrás <span class="sp"></span>☀</div>
+<div class="sc">
+ <div class="seg"><span class="on">Hoy</span><span>Semana</span><span>Casa</span></div>
+ <div class="row"><span class="btn">‹</span><b class="sp" style="text-align:center">Hoy · mié 16</b><span class="btn" style="opacity:.4">›</span></div>
+ <div class="card" style="text-align:center;padding:18px"><div class="cap">TE QUEDA HOY</div><div class="big" style="font-size:44px;margin:6px 0">1.040 kcal</div><div class="mini">y 84 g de proteína · llevas 1.160 de 2.200</div><div class="pb"><i style="width:53%"></i></div></div>
+ <div class="card"><div class="cap">LO QUE TOCA</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+  <div class="row"><span class="chip sp" style="justify-content:space-between">🍎 Merienda · fruta + yogur <b>✓</b></span></div>
+  <div class="row"><span class="chip sp" style="justify-content:space-between">🐟 Cena · pescado con ensalada <b>✓</b></span></div>
+  <div class="row"><span class="chip sp" style="justify-content:center;border-style:dashed">＋ Otra cosa</span></div></div></div>
+ <div class="card"><div class="cap">YA COMIDO</div><div class="mini" style="margin-top:6px">Tostada con aceite 280 · Lentejas 880</div></div>
+ <div class="row" style="gap:8px"><span class="chip">↺ Repetir comida de ayer</span><span class="chip warnr">🛒 Compra</span></div>
+</div><div class="bar"><span>Calendario</span><span>Entreno</span><span><b>Comer</b></span><span>Más</span></div></div></div>
+
+<!-- ============ C · SEMANA DE UN VISTAZO ============ -->
+<div class="art"><h3>C · «Semana de un vistazo»</h3><p class="nota">Una tira L–D con el tipo de comida y cena de cada día; el día elegido se despliega debajo. Mejor para planificar, algo peor para «apuntar ya».</p>
+<div class="ph" id="C"><div class="top">‹ atrás <span class="sp"></span>☀</div>
+<div class="sc">
+ <div class="seg"><span class="on">Hoy</span><span>Semana</span><span>Casa</span></div>
+ <div class="card" style="padding:8px"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px">
+  <div>L<br>🫘<br>🐟</div><div>M<br>🍝<br>🥚</div><div style="background:var(--marca-suave);border-radius:8px">X<br>🫘<br>🐟</div><div>J<br>🍗<br>🥗</div><div>V<br>🐟<br>🥚</div><div>S<br>🍽<br>🍕</div><div>D<br>🥘<br>🥗</div></div>
+  <div class="mini" style="margin-top:6px;text-align:center">🫘 3/4 · 🐟 2/3 · 🥚 1/4 esta semana</div></div>
+ <div class="card"><div class="row"><b class="sp">Hoy · mié 16</b><span class="mini">te quedan <b style="color:var(--ink)">1.040 kcal · 84 g</b></span></div>
+  <div class="slot"><button class="ok hecho">✓</button><div class="sp"><b>Comida · legumbre</b><span class="mini">Lentejas · 880</span></div></div>
+  <div class="slot"><button class="ok vacio">✓</button><div class="sp"><b>Cena · pescado</b><span class="mini">con ensalada · ~480</span></div></div></div>
+ <div class="inp"><div class="f">✍ Otra cosa…</div><button class="btn" style="background:var(--brand);color:var(--sobre-marca);border:0;font-weight:700">Apuntar</button></div>
+</div><div class="bar"><span>Calendario</span><span>Entreno</span><span><b>Comer</b></span><span>Más</span></div></div></div>
+
+<!-- ============ D · MENÚ BASE DE LA SEMANA ============ -->
+<div class="art"><h3>D · Menú base de la semana (en «Semana»)</h3><p class="nota">Cada día: un tipo de comida y de cena, sin plato. «Generar» lo rellena cumpliendo lo del nutricionista; tocas una casilla para cambiarla.</p>
+<div class="ph" id="D"><div class="top">‹ Comer <span class="sp"></span>Menú base</div>
+<div class="sc">
+ <div class="row"><button class="btn" style="background:var(--brand);color:var(--sobre-marca);border:0;font-weight:700;flex:1">✨ Generar la semana</button><span class="btn">Vaciar</span></div>
+ <div class="cnt"><span class="ya">🫘 legumbre 4/4</span><span class="ya">🐟 pescado 3/3</span><span>🥚 huevos 2/4</span><span>🍗 carne blanca 2/3</span></div>
+ <div class="grid7"><span></span><span class="cap" style="text-align:center">COMIDA</span><span class="cap" style="text-align:center">CENA</span>
+  <span class="dia">L</span><span class="cel">🫘 Legumbre</span><span class="cel">🐟 Pescado</span>
+  <span class="dia">M</span><span class="cel">🍝 Pasta o arroz</span><span class="cel">🥚 Huevos</span>
+  <span class="dia" style="color:var(--brand)">X</span><span class="cel" style="border-color:var(--brand)">🫘 Legumbre</span><span class="cel">🐟 Pescado</span>
+  <span class="dia">J</span><span class="cel">🍗 Carne blanca</span><span class="cel">🥗 Ensalada completa</span>
+  <span class="dia">V</span><span class="cel">🐟 Pescado</span><span class="cel">🥚 Huevos</span>
+  <span class="dia">S</span><span class="cel">🫘 Legumbre</span><span class="cel">🍕 Fuera</span>
+  <span class="dia">D</span><span class="cel">🥘 Táper / sobras</span><span class="cel">🥗 Ensalada completa</span></div>
+ <div class="mini">Cada tipo trae unas kcal y proteína medias; con el tiempo se ajustan a lo que de verdad apuntas.</div>
+</div><div class="bar"><span>Calendario</span><span>Entreno</span><span><b>Comer</b></span><span>Más</span></div></div></div>
+
+<!-- ============ E · ELEGIR EL TIPO ============ -->
+<div class="art"><h3>E · Cambiar una casilla</h3><p class="nota">Hoja de abajo con tipos (botones de 48 px) y, si quieres, «un plato concreto» (lo que ya existe).</p>
+<div class="ph" id="E"><div class="top">‹ Comer <span class="sp"></span>Menú base</div>
+<div class="sc" style="opacity:.35"><div class="grid7"><span></span><span class="cap" style="text-align:center">COMIDA</span><span class="cap" style="text-align:center">CENA</span><span class="dia">X</span><span class="cel">🫘 Legumbre</span><span class="cel">🐟 Pescado</span></div></div>
+<div class="hoja"><b>Miércoles · cena</b>
+ <div class="tipos"><span class="btn">🐟 Pescado</span><span class="btn">🥚 Huevos</span><span class="btn">🍗 Carne blanca</span><span class="btn">🫘 Legumbre</span><span class="btn">🍝 Pasta o arroz</span><span class="btn">🥗 Ensalada completa</span><span class="btn">🥘 Táper / sobras</span><span class="btn">🍕 Fuera</span></div>
+ <span class="btn" style="justify-content:center">📖 Un plato concreto…</span></div></div></div>
+</body></html>
