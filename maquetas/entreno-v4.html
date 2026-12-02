@@ -1,0 +1,191 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entreno v4 · maqueta</title>
+<style>
+:root{--bg:#eef2f9;--card:#fff;--card2:#e6ecf7;--ink:#0d1729;--ink2:#4f6280;--line:#c9d5ea;--brand:#2563eb;--onbrand:#fff;--acc:#126a32;--accsoft:#dcf1e3;--brandsoft:#dbe6fd;--warn:#8a4a05;--warnsoft:#fbeed6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#070b14;--card:#111a2b;--card2:#0b1120;--ink:#e9f2ff;--ink2:#9db2d0;--line:#27375a;--brand:#38e1ff;--onbrand:#04121c;--acc:#a3e635;--accsoft:#1f2d1b;--brandsoft:#10304a;--warn:#fbbf24;--warnsoft:#2d2410;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--card2);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.barra{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.barra button{min-height:44px;padding:0 9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:600 14px system-ui;cursor:pointer}
+.barra button[aria-pressed=true]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.marco{display:none;width:412px;height:915px;margin:16px auto;background:var(--bg);border:1px solid var(--line);border-radius:24px;overflow:hidden;position:relative}
+.marco.on{display:block}
+.pant{height:851px;overflow:auto;padding:16px 16px 12px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--card);border-top:1px solid var(--line)}
+.tabs span{flex:1;display:grid;place-items:center;font-size:14px;color:var(--ink2)}
+.tabs span.a{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--brand)}
+h1{font-size:24px;line-height:1.15;margin:0}h2{font-size:16px;margin:0 0 8px}
+.sub{margin:2px 0 12px;color:var(--ink2);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--brandsoft);font-size:14px;font-weight:600}
+.chip.ok{background:var(--accsoft);color:var(--acc)}
+.fila{display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}
+.fila:first-of-type{border-top:0}
+.fila svg{flex:none;width:48px;height:51px;background:var(--card2);border-radius:10px}
+.fila b{display:block}.fila small{color:var(--ink2);font-size:14px}
+.fila .sug{margin-left:auto;flex:none;background:var(--accsoft);color:var(--acc);font-weight:700;font-size:14px;border-radius:10px;padding:4px 8px;text-align:center}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--brand);color:var(--onbrand);font:700 16px system-ui;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.nota{background:var(--accsoft);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 0}
+.aviso{background:var(--warnsoft);border-radius:12px;padding:10px 12px;font-size:14px}
+.sem{display:flex;gap:8px}.sem span{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px 0;font-size:14px}.sem .h{background:var(--accsoft);color:var(--acc);font-weight:700}.sem .x{background:var(--card2);color:var(--ink2)}
+.atras{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--brand);font-weight:600;background:none;border:0;padding:0;font-size:15px}
+.hdr{display:flex;align-items:center;gap:10px;min-height:48px}
+.hdr .t{flex:1;min-width:0}.hdr .t b{display:block;font-size:17px}.hdr .t span{font-size:14px;color:var(--ink2)}
+.hdr .fin{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px system-ui}
+.sl{height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;padding:0 12px;margin:8px 0;color:var(--ink2);font-size:14px}
+.sl.on{border-color:var(--brand);background:var(--brandsoft);color:var(--ink)}
+.sl.ya{border-color:var(--acc);background:var(--accsoft);color:var(--acc)}
+.sl .r{font-size:26px;font-weight:900;min-width:70px}.sl .ba{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.sl .ba i{display:block;height:100%;background:var(--brand);width:100%}
+.sl button{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14px system-ui}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 0 10px}
+.ex .h{display:flex;align-items:center;gap:10px;min-height:48px}.ex .h b{display:block}.ex .h small{color:var(--ink2);font-size:14px}
+.ex .q{margin-left:auto;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px system-ui}
+.tb{width:100%;border-collapse:collapse}.tb th{font-size:12px;color:var(--ink2);text-align:left;height:24px;font-weight:600}
+.tb td{height:56px;border-top:1px solid var(--line);padding:0 4px}.tb tr.hecha td{opacity:.7}
+.tb .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card2);font-weight:700;font-size:14px}
+.tb .v{display:inline-block;min-width:76px;height:44px;line-height:44px;text-align:center;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-weight:700}
+.ck{width:56px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink2);font:900 18px system-ui;cursor:pointer}
+.ck.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.otro{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 8px}
+.otro small{color:var(--ink2);font-size:14px;display:block}.otro .m{margin-left:auto;color:var(--ink2)}
+.sheet{position:absolute;left:0;right:0;bottom:64px;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 16px;box-shadow:0 -8px 30px #0005;display:none;z-index:4}
+.sheet.on{display:block}
+.dock{position:absolute;left:0;right:0;bottom:64px;padding:8px 16px;background:linear-gradient(transparent,var(--bg) 35%);z-index:3}
+.dock .sl{margin:0}
+.dock .btn{box-shadow:0 4px 14px #0004}
+.gran{display:flex;gap:10px;align-items:center;margin:10px 0}
+.gran .st{flex:none;width:56px;height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 24px system-ui}
+.gran .val{flex:1;text-align:center}.gran .val b{display:block;font-size:48px;line-height:1.05}.gran .val span{color:var(--ink2);font-size:14px}
+.pts{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}.pts i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}.pts i.h{background:var(--acc);border-color:var(--acc)}.pts i.a{border-color:var(--brand);background:var(--brandsoft)}
+.mega{position:absolute;left:16px;right:16px;bottom:76px;min-height:72px;border-radius:18px;border:0;background:var(--acc);color:#fff;font:800 20px system-ui;cursor:pointer}
+.mega.d{background:var(--brandsoft);color:var(--ink);border:2px solid var(--brand)}
+.mega.d span{display:block;font-size:14px;font-weight:600;color:var(--ink2)}
+.nombre{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+.mini{font-size:13px;color:var(--ink2)}
+.fz{position:absolute;top:6px;right:10px;font-size:12px;background:var(--warnsoft);color:var(--warn);border-radius:8px;padding:2px 8px}
+</style></head><body>
+<div class="barra" role="tablist">
+ <button data-m="pa" aria-pressed="true">Portada A · Empezar dentro</button>
+ <button data-m="pb">Portada B · Empezar fijo abajo</button>
+ <button data-m="v1">Vivo 1 · hueco fijo</button>
+ <button data-m="v2">Vivo 2 · descanso abajo</button>
+ <button data-m="v3">Vivo 3 · una serie grande</button>
+</div>
+
+<!-- PORTADA A -->
+<div class="marco on" id="pa"><div class="pant">
+ <h1>Entreno</h1><p class="sub">Semana 1 de 5 · hoy es día de fuerza</p>
+ <div class="sem"><span>L</span><span class="h">M<br>Fuerza</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+ <div class="card" style="margin-top:12px">
+  <div class="hdr"><div class="t"><b>HOY TOCA · Fuerza A</b><span>4 ejercicios · 13 series · ~45 min</span></div></div>
+  <button class="btn" style="min-height:56px;margin:6px 0 4px">▶ Empezar Fuerza A</button>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Sentadilla goblet</b><small>4 × 12 · 24 kg</small></div><span class="sug">+2 kg</span></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Press con mancuernas</b><small>3 × 10 · 16 kg</small></div></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Remo con mancuerna</b><small>3 × 10 · 18 kg</small></div></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Plancha</b><small>3 × 40 s</small></div></div>
+  <p class="nota" style="margin-top:8px">Sentadilla: 4 series al tope con 1–2 de recámara → prueba +2 kg. Si cuesta, vuelves a 24.</p>
+  <p class="mini" style="margin:8px 0 0">versión corta · mínima · otra rutina · a mano</p>
+ </div>
+ <div class="card"><b>Tus rutinas</b><p class="mini">Fuerza A · Fuerza B · Parque</p></div>
+ <div class="card"><b>Récords ›</b> <span class="mini">sentadilla +4 kg en 6 semanas</span></div>
+ <p class="mini">…fichas, informe y el resto, como ahora, debajo.</p>
+</div><div class="tabs"><span>Mes</span><span>Hoy</span><span class="a">Entreno</span><span>Comer</span><span>Más</span></div></div>
+
+<!-- PORTADA B -->
+<div class="marco" id="pb"><div class="pant">
+ <h1>Entreno</h1><p class="sub">Semana 1 de 5 · hoy es día de fuerza</p>
+ <div class="sem"><span>L</span><span class="h">M<br>Fuerza</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+ <div class="card" style="margin-top:12px">
+  <div class="hdr"><div class="t"><b>HOY TOCA · Fuerza A</b><span>4 ejercicios · 13 series · ~45 min</span></div></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Sentadilla goblet</b><small>4 × 12 · 24 kg</small></div><span class="sug">+2 kg</span></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Press con mancuernas</b><small>3 × 10 · 16 kg</small></div></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Remo con mancuerna</b><small>3 × 10 · 18 kg</small></div></div>
+  <div class="fila"><span style="width:48px;height:51px;background:var(--card2);border-radius:10px;flex:none"></span><div><b>Plancha</b><small>3 × 40 s</small></div></div>
+  <p class="nota" style="margin-top:8px">Sentadilla: 4 series al tope con 1–2 de recámara → prueba +2 kg. Si cuesta, vuelves a 24.</p>
+  <p class="mini" style="margin:8px 0 0">versión corta · mínima · otra rutina · a mano</p>
+ </div>
+ <div class="card"><b>Tus rutinas</b><p class="mini">Fuerza A · Fuerza B · Parque</p></div>
+ <div class="card"><b>Récords ›</b> <span class="mini">sentadilla +4 kg en 6 semanas</span></div>
+ <p class="mini">…el resto, como ahora, debajo.</p>
+</div>
+<div class="dock"><button class="btn" style="min-height:56px">▶ Empezar Fuerza A</button></div>
+<div class="tabs"><span>Mes</span><span>Hoy</span><span class="a">Entreno</span><span>Comer</span><span>Más</span></div></div>
+
+<!-- VIVO 1: hueco fijo -->
+<div class="marco" id="v1"><div class="pant">
+ <div class="hdr"><button class="atras" aria-label="salir sin terminar">‹</button><div class="t"><b>Fuerza A</b><span>12 min · 0 kg · <i class="cnt">0</i>/13 series</span></div><button class="fin">terminar</button></div>
+ <div class="sl" id="s1"><span>⏱</span><span>Descanso 1:30 · aparece aquí al dar ✓</span></div>
+ <div class="ex"><div class="h"><div><b>Sentadilla goblet</b><small>4 × 12 · 🎯 piernas</small></div><button class="q" data-sheet="sh1" aria-label="cómo se hace">?</button></div>
+  <table class="tb" data-ck><tr><th>SERIE</th><th>ANTES</th><th>KG</th><th>REPS</th><th></th></tr>
+  <tr><td><span class="n">1</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">2</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">3</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">4</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr></table>
+ </div>
+ <div class="otro"><b>Press con mancuernas</b><small>0/3</small><span class="m">›</span></div>
+ <div class="otro"><b>Remo con mancuerna</b><small>0/3</small><span class="m">›</span></div>
+ <div class="otro"><b>Plancha</b><small>0/3</small><span class="m">›</span></div>
+ <p class="mini">El hueco de 64 px existe siempre: en reposo pone «aparece aquí». Dar ✓ no mueve ninguna fila. «?» abre la ficha como hoja, sin empujar.</p>
+</div>
+<div class="sheet" id="sh1"><b>Cómo se hace · sentadilla goblet</b><p class="mini">Codos dentro de las rodillas · pecho alto · talones pegados al suelo.</p><button class="btn sec" data-close>Cerrar</button></div>
+<div class="tabs"><span>Mes</span><span>Hoy</span><span class="a">Entreno</span><span>Comer</span><span>Más</span></div></div>
+
+<!-- VIVO 2: descanso abajo -->
+<div class="marco" id="v2"><div class="pant">
+ <div class="hdr"><button class="atras" aria-label="salir sin terminar">‹</button><div class="t"><b>Fuerza A</b><span>12 min · 0 kg · <i class="cnt">0</i>/13 series</span></div><button class="fin">terminar</button></div>
+ <div class="ex" style="margin-top:8px"><div class="h"><div><b>Sentadilla goblet</b><small>4 × 12 · 🎯 piernas</small></div><button class="q" data-sheet="sh2" aria-label="cómo se hace">?</button></div>
+  <table class="tb" data-ck><tr><th>SERIE</th><th>ANTES</th><th>KG</th><th>REPS</th><th></th></tr>
+  <tr><td><span class="n">1</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">2</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">3</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr>
+  <tr><td><span class="n">4</span></td><td class="mini">24×12</td><td><span class="v">26</span></td><td><span class="v">12</span></td><td><button class="ck">✓</button></td></tr></table>
+ </div>
+ <div class="otro"><b>Press con mancuernas</b><small>0/3</small><span class="m">›</span></div>
+ <div class="otro"><b>Remo con mancuerna</b><small>0/3</small><span class="m">›</span></div>
+ <div class="otro"><b>Plancha</b><small>0/3</small><span class="m">›</span></div>
+ <div style="height:80px"></div>
+</div>
+<div class="dock"><div class="sl" id="s2"><span>⏱</span><span>Descanso 1:30 · sale aquí, pegado a la barra</span></div></div>
+<div class="sheet" id="sh2"><b>Cómo se hace · sentadilla goblet</b><p class="mini">Codos dentro de las rodillas · pecho alto · talones pegados al suelo.</p><button class="btn sec" data-close>Cerrar</button></div>
+<div class="tabs"><span>Mes</span><span>Hoy</span><span class="a">Entreno</span><span>Comer</span><span>Más</span></div></div>
+
+<!-- VIVO 3: una serie grande -->
+<div class="marco" id="v3"><div class="pant">
+ <div class="hdr"><button class="atras" aria-label="salir sin terminar">‹</button><div class="t"><b>Fuerza A</b><span>12 min · <i class="cnt">0</i>/13 series</span></div><button class="fin">terminar</button></div>
+ <div class="card" style="margin-top:8px">
+  <b>Sentadilla goblet</b> <button class="q" data-sheet="sh3" style="float:right;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px system-ui" aria-label="cómo se hace">?</button>
+  <div class="nombre">Serie <i id="n3">1</i> de 4 · antes 24 × 12</div>
+  <div class="pts" id="p3"><i class="a"></i><i></i><i></i><i></i></div>
+  <div class="gran"><button class="st" aria-label="menos 2 kilos">−2</button><div class="val"><b>26</b><span>kg · prueba +2</span></div><button class="st" aria-label="más 2 kilos">+2</button></div>
+  <div class="gran"><button class="st" aria-label="menos 1 rep">−1</button><div class="val"><b>12</b><span>repeticiones</span></div><button class="st" aria-label="más 1 rep">+1</button></div>
+ </div>
+ <div class="otro"><b>Siguiente: Press con mancuernas</b><span class="m">›</span></div>
+ <p class="mini">El botón grande está en la zona del pulgar y es siempre el mismo sitio: ✓ → se convierte en el descanso → vuelve a ✓.</p>
+</div>
+<button class="mega" id="m3">✓ Serie hecha</button>
+<div class="sheet" id="sh3"><b>Cómo se hace · sentadilla goblet</b><p class="mini">Codos dentro de las rodillas · pecho alto · talones pegados al suelo.</p><button class="btn sec" data-close>Cerrar</button></div>
+<div class="tabs"><span>Mes</span><span>Hoy</span><span class="a">Entreno</span><span>Comer</span><span>Más</span></div></div>
+
+<script>
+(function(){
+ var bs=document.querySelectorAll('.barra button'),ms=document.querySelectorAll('.marco');
+ bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});ms.forEach(function(m){m.classList.toggle('on',m.id===b.dataset.m)})}});
+ document.querySelectorAll('[data-sheet]').forEach(function(b){b.onclick=function(){document.getElementById(b.dataset.sheet).classList.add('on')}});
+ document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){b.closest('.sheet').classList.remove('on')}});
+ function reloj(el,txt,fin){var t=90;function p(){var m=Math.floor(t/60),s=t%60;el.className=(el.className.split(' ')[0])+' on';el.innerHTML='<span>⏱</span><span class="r">'+m+':'+(s<10?'0':'')+s+'</span><span class="ba"><i style="width:'+(t/90*100)+'%"></i></span><button>saltar</button>';if(t--<=0){clearInterval(el._i);el.className=el.className.split(' ')[0]+' ya';el.innerHTML='<span>✓</span><b>Ya · siguiente serie</b>';setTimeout(function(){el.className=el.className.split(' ')[0];el.innerHTML='<span>⏱</span><span>Descanso 1:30 · '+txt+'</span>'},3000)}}clearInterval(el._i);p();el._i=setInterval(p,1000)}
+ [['v1','s1','aparece aquí al dar ✓'],['v2','s2','sale aquí, pegado a la barra']].forEach(function(c){
+  var m=document.getElementById(c[0]),el=document.getElementById(c[1]);
+  m.querySelectorAll('.ck').forEach(function(k){k.onclick=function(){k.classList.add('on');m.querySelector('.cnt').textContent=m.querySelectorAll('.ck.on').length;reloj(el,c[2])}})});
+ var m3=document.getElementById('m3'),n=1,tm=null;
+ function listo(){clearTimeout(tm);tm=null;m3.classList.remove('d');m3.textContent='✓ Serie hecha'}
+ m3.onclick=function(){
+  if(tm){listo();return}
+  var pts=document.querySelectorAll('#p3 i');pts[n-1].className='h';
+  document.querySelector('#v3 .cnt').textContent=n;
+  if(n<4){n++;pts[n-1].className='a';document.getElementById('n3').textContent=n}
+  var t=90;m3.classList.add('d');
+  (function p(){m3.innerHTML='Descanso '+Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60)+'<span>toca para saltar · la siguiente serie ya está lista arriba</span>';
+   if(t--<=0){listo();return}tm=setTimeout(p,1000)})();
+ };
+})();
+</script></body></html>
