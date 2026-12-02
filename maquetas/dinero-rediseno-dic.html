@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinero · rediseño dic</title>
+<style>
+:root{--ink:#0f172a;--mut:#475569;--bg:#eaf1ec;--card:#fff;--line:#cfdad3;--ok:#15803d;--okl:#dcfce7;--ro:#be123c;--am:#b45309;--br:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:#cbd5e1;font:600 15px/1.35 system-ui,sans-serif;color:var(--ink)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;padding:20px;justify-content:center}
+.col{width:412px}.col>h3{margin:0 0 6px;font-size:14px}
+.ab{width:412px;height:915px;overflow:hidden;background:var(--bg);border-radius:18px;position:relative;padding:14px 14px 80px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:65px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:12px;color:var(--mut)}
+.tit{font-size:24px;font-weight:900;margin:2px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.t{font-size:13px;color:var(--mut);font-weight:700}
+.big{font-size:52px;font-weight:900;letter-spacing:-2px;line-height:1.05;color:var(--ok)}
+.sub{font-size:13.5px;color:var(--mut);font-weight:600}
+.fila{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font-size:15px}
+.fila:first-of-type{border-top:0}
+.fila b{font-variant-numeric:tabular-nums}
+.bt{min-height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:0 14px;font:inherit;font-weight:800}
+.bt.p{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;font-weight:800}
+.chip.on{background:var(--ink);color:#fff}
+.vaso{height:14px;border-radius:7px;background:#d6e2da;overflow:hidden;margin:8px 0 4px}.vaso i{display:block;height:100%;background:var(--ok)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;min-height:84px}
+.mini b{display:block;font-size:24px;font-weight:900}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.key span{min-height:52px;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.toast{position:absolute;left:14px;right:14px;bottom:78px;background:var(--ink);color:#fff;border-radius:14px;min-height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 14px}
+.nota{max-width:412px;font-size:13px;color:var(--mut);margin-top:6px}
+</style></head><body><div class="wrap">
+
+<div class="col"><h3>B1 · «Mi número» primero, todo lo demás debajo</h3>
+<div class="ab">
+ <div class="tit">Dinero · diciembre</div>
+ <div class="card"><div class="t">PUEDES GASTAR HASTA FIN DE MES</div>
+  <div class="big">612 €</div><div class="sub">unos 39 € al día · quedan 16 días</div>
+  <div class="vaso"><i style="width:38%"></i></div><div class="sub">Ya has gastado 380 € de 992 € (lo que sobra tras recibos y ahorro)</div></div>
+ <div class="g2">
+  <div class="mini"><span class="t">Ahorro del mes</span><b>185 €</b><span class="sub">de 185 · hecho ✓</span></div>
+  <div class="mini"><span class="t">Colchón</span><b>2,4 meses</b><span class="sub">meta: 3 meses</span></div>
+  <div class="mini"><span class="t">Recibos que faltan</span><b>3 · 214 €</b><span class="sub">próximo: luz el 18</span></div>
+  <div class="mini"><span class="t">Pesa más: Casa</span><b>41 %</b><span class="sub">de lo gastado</span></div>
+ </div>
+ <div class="card" style="margin-top:10px"><div class="t">TODO A UN TOQUE</div>
+  <div class="fila"><span>Recibos y fijos</span><b>›</b></div><div class="fila"><span>Cierre del mes</span><b>›</b></div>
+  <div class="fila"><span>Excel del año</span><b>›</b></div><div class="fila"><span>Lo leído de Fintonic</span><b>›</b></div></div>
+ <div class="bar"><span>Hoy</span><span>Calendario</span><span>Más</span></div></div>
+<div class="nota">Una sola pantalla sin bajar. Un solo número; el resto son accesos directos de 44 px. Las 4 pestañas se reducen a esta portada + pantallas de detalle.</div></div>
+
+<div class="col"><h3>B2 · Portada como plan: reparto del sueldo</h3>
+<div class="ab">
+ <div class="tit">Dinero · diciembre</div>
+ <div class="card"><div class="t">PUEDES GASTAR</div><div class="big">612 €</div><div class="sub">unos 39 € al día</div></div>
+ <div class="card"><div class="t">TU SUELDO (1.850 €) SE REPARTE ASÍ</div>
+  <div class="fila"><span>Recibos y fijos</span><b>858 €</b></div>
+  <div class="fila"><span>Ahorro</span><b>185 €</b></div>
+  <div class="fila"><span>Colchón de emergencia</span><b>0 € este mes</b></div>
+  <div class="fila"><span>Para gastar</span><b style="color:var(--ok)">807 €</b></div>
+  <div class="vaso"><i style="width:47%;background:#64748b"></i></div></div>
+ <div class="card"><div class="t">CONTINGENCIA</div><div class="fila"><span>Colchón: 2,4 meses de 3</span><b>4.560 €</b></div>
+  <div class="sub">Las guardias extra del mes van al colchón, no a tu número.</div></div>
+ <div class="g2"><button class="bt">Recibos</button><button class="bt">Gastos y análisis</button><button class="bt">Cierre del mes</button><button class="bt">Excel del año</button></div>
+ <div class="bar"><span>Hoy</span><span>Calendario</span><span>Más</span></div></div>
+<div class="nota">Más didáctica: enseña adónde va el sueldo y deja claro cuánto es colchón. Más alta; casi sin cifras nuevas (todas ya las calcula la app). Las guardias de más al colchón es regla nueva: habría que confirmarla.</div></div>
+
+<div class="col"><h3>A1 · Apuntar: hoja con importe + chips (2 toques)</h3>
+<div class="ab"><div class="tit">Dinero · diciembre</div>
+ <div class="card"><div class="t">PUEDES GASTAR</div><div class="big">612 €</div></div>
+ <div style="position:absolute;left:0;right:0;bottom:65px;background:#fff;border-radius:22px 22px 0 0;padding:14px;border-top:1px solid var(--line)">
+  <div class="t">Gasto</div><div style="font-size:40px;font-weight:900">12,50 €</div>
+  <div class="chips" style="margin:8px 0"><span class="chip on">Comida</span><span class="chip">Compra</span><span class="chip">Transporte</span><span class="chip">Ocio</span><span class="chip">Otros</span></div>
+  <div class="key"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>,</span><span>0</span><span>⌫</span></div>
+  <button class="bt p" style="width:100%;margin-top:8px">Guardar 12,50 € en Comida</button></div>
+ <div class="bar"><span>Hoy</span><span>Calendario</span><span>Más</span></div></div>
+<div class="nota">Teclas + la categoría recordada ya marcada + un toque en Guardar: 0 toques extra. Cambiar categoría = 1 toque.</div></div>
+
+<div class="col"><h3>A2 · Apuntar: guardado directo y «Deshacer»</h3>
+<div class="ab"><div class="tit">Dinero · diciembre</div>
+ <div class="card"><div class="t">PUEDES GASTAR</div><div class="big">599,50 €</div><div class="sub">unos 37 € al día</div></div>
+ <div class="card"><div class="t">APUNTAR RÁPIDO</div><div style="display:flex;gap:8px;margin-top:6px"><div class="bt" style="flex:1;display:flex;align-items:center;color:var(--mut)">Importe…</div><span class="chip on">Comida ▾</span></div>
+ <div class="sub" style="margin-top:6px">Teclea el importe y pulsa «Intro» del teclado: se guarda solo.</div></div>
+ <div class="toast"><span>Guardado: 12,50 € · Comida</span><b style="color:#7dd3fc">Deshacer</b></div>
+ <div class="bar"><span>Hoy</span><span>Calendario</span><span>Más</span></div></div>
+<div class="nota">Cero toques tras el importe, con «Deshacer» durante unos segundos. El campo vive en la portada, sin abrir hoja. Más rápido, pero la categoría se cambia después.</div></div>
+
+</div></body></html>
