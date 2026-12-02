@@ -19520,6 +19520,18 @@ function isoDate(d) { const x = new Date(d.getTime() - d.getTimezoneOffset() * 6
       a.ventana && /No he podido guardar la copia/.test(a.txt) && a.sigue && !b.ventana && b.sigue, JSON.stringify({ a, b }));
   }
 
+  // 720) «he comido 2 huevos y una tostada» se apunta como «2 huevos y 1 tostada» (antes «Huevo y 1 tostada»: perdía el 2) y, con el campo vacío, «Repetir» dice de qué comida
+  {
+    await fijaHoy(12, 0);
+    await page.evaluate(() => { const P = window.PG; P.ui.tab = 'food'; P.ui.foodVista = 'eje'; P.render(); });
+    await page.fill('#main #frIn', 'he comido 2 huevos y una tostada'); await page.click('#main [data-a="fr-leer"]'); await page.waitForTimeout(400);
+    const a = await page.evaluate(() => { const P = window.PG; return P.foodLog(P.ui.foodDate || P.iso(new Date())).map((x) => x.nombre); });
+    await page.click('#main [data-a="cje-busca"]'); await page.waitForTimeout(300);
+    const b = await page.evaluate(() => { const x = document.querySelector('#main [data-a="fb-ayer"]'); return x ? x.textContent : ''; });
+    check('720) «2 huevos y una tostada» se apunta con el 2 y «Repetir» dice de qué comida (no «lo de ayer» a secas)',
+      a.indexOf('2 huevos y 1 tostada') >= 0 && /^↺ Repetir \S+ de ayer$/.test(b.trim()) && !/lo de ayer/.test(b), JSON.stringify({ a, b }));
+  }
+
   check('sin errores de JavaScript no capturados durante la sesión', pageErrors.length === 0, JSON.stringify(pageErrors));
 
   await browser.close();

@@ -11566,7 +11566,7 @@ function fraseLeer(txt,opt){
         /* «macarrones» siguen siendo macarrones aunque se cuenten como pasta cocida */
         const nm=a0&&a0!==a&&frCabeza(alimMeta(a0).rz)!==frCabeza(alimMeta(a).rz)?a0.n:a.n;
         Object.assign(it,{id:a.id,g:Math.max(1,g),casa:en?en.nom:'',nom:ok.memo&&ok.memo.n?ok.memo.n:frCorto(nm,tipo)+(coc?' '+coc:''),coc:coc,fuente:en?'nevera':'tabla'});}
-      if(c.n!=null)it.cant=true;
+      if(c.n!=null){it.cant=true;if(!c.u&&c.n>1&&c.n<=20&&Math.round(c.n)===c.n)it.cn=c.n;}   /* «2 huevos»: el nombre guarda el 2 */
       if(ti===0||papel==='principal')prinCat=prinCat||frCat(ref);}
     items.push(it);
     const ac=coc&&frAceiteDe(coc)&&frAceiteItem(frAceiteDe(coc),coc,ti);if(ac)items.push(ac);
@@ -11664,7 +11664,7 @@ function fraseNombre(fr){
   const du=(fr.dudas||[]).filter(function(d){return d.txt&&d.txt!=='menú';}).map(function(d){return {duda:1,txt:d.txt,papel:d.papel,ord:d.ord};});
   const it=fr.items.filter(function(x){return x.pl||visible(x);}).concat(du).map(function(x,i){return {x:x,i:i};})
     .sort(function(a,b){return ((a.x.ord==null?99:a.x.ord)-(b.x.ord==null?99:b.x.ord))||(a.i-b.i);}).map(function(o){return o.x;});
-  const noms=function(l){const out=[],vis={};l.forEach(function(x){if(x.duda){out.push(String(x.txt).toLowerCase());return;}if(x.pl){if(vis[x.pl])return;vis[x.pl]=1;out.push(x.pl.toLowerCase());}else out.push(frNomItem(x,tipo));});return out;};
+  const noms=function(l){const out=[],vis={};l.forEach(function(x){if(x.duda){out.push(String(x.txt).toLowerCase());return;}if(x.pl){if(vis[x.pl])return;vis[x.pl]=1;out.push(x.pl.toLowerCase());}else out.push(x.cn&&x.pz&&!x.corr&&!x.gCorr&&!x.errata&&!x.memo&&!x.dish&&!x.fuera&&!x.ean?x.cn+' '+x.pz:frNomItem(x,tipo));});return out;};
   const pr=noms(it.filter(function(x){return x.papel!=='acomp';})),ac=noms(it.filter(function(x){return x.papel==='acomp';}));
   const cap=function(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;};
   const T=FR_TIPOS[tipo];
@@ -13513,7 +13513,7 @@ function buscarResultadosHTML(){
     /* H4 · campo vacío: lo de siempre a esta hora (un toque lo apunta), lo de ayer y «Mis platos» */
     cuerpo=(sie.length?'<div class="card siempre"><div class="cap">LO DE SIEMPRE A ESTA HORA · '+esc((POS_TXT[pos0]||pos0).toUpperCase())+'</div>'+sie.map(function(e,i){
       return '<div class="lesi"><button class="lesb" data-a="fb-siempre" data-i="'+i+'" aria-label="apuntar '+esc(e.nombre)+'">＋</button><div><b>'+esc(e.nombre)+'</b></div><span class="k">'+fmtMil(e.kcal||0)+' kcal</span></div>';}).join('')+'</div>':'')+
-      '<div class="ayu"><button class="btn" data-a="fb-ayer">↺ Repetir lo de ayer</button><button class="btn" data-a="food-tab" data-t="creados">📖 Mis platos</button></div>'+
+      '<div class="ayu"><button class="btn" data-a="fb-ayer">↺ Repetir '+esc((POS_TXT[pos0]||pos0).toLowerCase())+' de ayer</button><button class="btn" data-a="food-tab" data-t="creados">📖 Mis platos</button></div>'+
       '<div class="card"><div class="sec">RECIENTES</div>'+
       fr.map(function(x){return hitHTML(x,sel);}).join('')+
       '<p class="mini" style="margin:11px 0 0">Escribe arriba para buscar entre <b style="color:var(--ink)">'+
